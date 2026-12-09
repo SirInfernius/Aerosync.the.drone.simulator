@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="100%" height="100%">
+  <defs>
+    <linearGradient id="skyWorld" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#020914"/>
+      <stop offset="50%" stop-color="#082040"/>
+      <stop offset="85%" stop-color="#0f3c6e"/>
+      <stop offset="100%" stop-color="#00f2fe"/>
+    </linearGradient>
+    <linearGradient id="groundWorld" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#061220"/>
+      <stop offset="100%" stop-color="#02060c"/>
+    </linearGradient>
+    <filter id="glowWorld" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Sky -->
+  <rect width="400" height="200" fill="url(#skyWorld)"/>
+
+  <!-- Orbital Flight Trajectory & Constellations -->
+  <circle cx="50" cy="35" r="1.5" fill="#00ff88" opacity="0.9"/>
+  <circle cx="110" cy="25" r="1.2" fill="#ffffff" opacity="0.8"/>
+  <circle cx="280" cy="30" r="1.8" fill="#00f2fe" opacity="0.9"/>
+  <circle cx="340" cy="45" r="1.2" fill="#ffffff" opacity="0.8"/>
+  <path d="M 10 90 Q 200 10 390 85" fill="none" stroke="rgba(0,242,254,0.3)" stroke-dasharray="4,4" stroke-width="1.5"/>
+
+  <!-- High-Tech Horizon Sun Flare -->
+  <circle cx="200" cy="110" r="30" fill="#00f2fe" opacity="0.12" filter="url(#glowWorld)"/>
+  <circle cx="200" cy="110" r="10" fill="#ffffff" opacity="0.7"/>
+
+  <!-- Background Layer Skyscrapers -->
+  <rect x="20" y="90" width="28" height="110" fill="#061628"/>
+  <rect x="55" y="105" width="22" height="95" fill="#081c32"/>
+  <rect x="85" y="75" width="34" height="125" fill="#09223d"/>
+  <rect x="125" y="60" width="40" height="140" fill="#0b2848"/>
+  <polygon points="145,30 142,60 148,60" fill="#00f2fe" filter="url(#glowWorld)"/>
+
+  <!-- Central Apex Skyscraper Spire -->
+  <rect x="180" y="45" width="44" height="155" fill="#0d3158"/>
+  <polygon points="202,15 198,45 206,45" fill="#00ff88" filter="url(#glowWorld)"/>
+
+  <!-- Right Side High-Rise Canyon -->
+  <rect x="235" y="65" width="36" height="135" fill="#0b2848"/>
+  <rect x="280" y="85" width="30" height="115" fill="#09223d"/>
+  <rect x="320" y="100" width="35" height="100" fill="#081c32"/>
+  <rect x="365" y="115" width="25" height="85" fill="#061628"/>
+
+  <!-- Illuminated Building Facade Matrix -->
+  <g fill="#00f2fe" opacity="0.75">
+    <rect x="186" y="55" width="3" height="5"/>
+    <rect x="194" y="55" width="3" height="5"/>
+    <rect x="206" y="55" width="3" height="5"/>
+    <rect x="214" y="55" width="3" height="5"/>
+    <rect x="186" y="68" width="3" height="5"/>
+    <rect x="194" y="68" width="3" height="5"/>
+    <rect x="206" y="68" width="3" height="5"/>
+    <rect x="214" y="68" width="3" height="5"/>
+    <rect x="186" y="82" width="3" height="5"/>
+    <rect x="206" y="82" width="3" height="5"/>
+    <rect x="194" y="96" width="3" height="5"/>
+    <rect x="214" y="96" width="3" height="5"/>
+    <rect x="132" y="75" width="3" height="5"/>
+    <rect x="142" y="75" width="3" height="5"/>
+    <rect x="152" y="75" width="3" height="5"/>
+    <rect x="132" y="90" width="3" height="5"/>
+    <rect x="152" y="90" width="3" height="5"/>
+    <rect x="242" y="80" width="3" height="5"/>
+    <rect x="252" y="80" width="3" height="5"/>
+    <rect x="262" y="80" width="3" height="5"/>
+  </g>
+
+  <!-- Flight Corridor Runway & Helipad Ground Plane -->
+  <rect y="200" width="400" height="40" fill="url(#groundWorld)"/>
+  <line x1="0" y1="200" x2="400" y2="200" stroke="#00f2fe" stroke-width="1.5"/>
+  <line x1="160" y1="200" x2="140" y2="240" stroke="#ffd700" stroke-dasharray="6,4" stroke-width="2"/>
+  <line x1="240" y1="200" x2="260" y2="240" stroke="#ffd700" stroke-dasharray="6,4" stroke-width="2"/>
+
+  <!-- Central Helipad Circle -->
+  <ellipse cx="200" cy="220" rx="35" ry="12" fill="none" stroke="#00ff88" stroke-width="2" filter="url(#glowWorld)"/>
+  <text x="200" y="225" fill="#00ff88" font-size="12" font-family="'Orbitron', monospace" font-weight="900" text-anchor="middle">H</text>
+</svg>

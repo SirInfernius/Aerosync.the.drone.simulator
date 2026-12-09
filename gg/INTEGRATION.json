@@ -1,0 +1,15 @@
+{
+  "tileSize": 1800,
+  "streamRadius": 2,
+  "unloadRadius": 3,
+  "sourceAssets": {
+    "bigcity": "source_assets/gm_bigcity/scene.gltf",
+    "citymap": "source_assets/city_map/scene.gltf"
+  },
+  "spawn": {
+    "x": 0,
+    "y": 80,
+    "z": 0
+  },
+  "coordinateSystem": "Three.js X/Z ground plane, Y altitude"
+}

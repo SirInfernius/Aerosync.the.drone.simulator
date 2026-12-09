@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="100%" height="100%">
+  <defs>
+    <linearGradient id="skyNyc" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#051026"/>
+      <stop offset="45%" stop-color="#122b55"/>
+      <stop offset="75%" stop-color="#2a4365"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+    <linearGradient id="waterNyc" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0b1e36"/>
+      <stop offset="100%" stop-color="#030811"/>
+    </linearGradient>
+    <filter id="glowNyc" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Sky -->
+  <rect width="400" height="200" fill="url(#skyNyc)"/>
+
+  <!-- Stars & Satellites -->
+  <circle cx="45" cy="30" r="1.2" fill="#ffffff" opacity="0.8"/>
+  <circle cx="120" cy="45" r="1" fill="#ffffff" opacity="0.6"/>
+  <circle cx="280" cy="25" r="1.5" fill="#38bdf8" opacity="0.9"/>
+  <circle cx="340" cy="50" r="1" fill="#ffffff" opacity="0.7"/>
+  <circle cx="190" cy="20" r="1" fill="#ffffff" opacity="0.8"/>
+  <path d="M 20 60 Q 200 20 380 70" fill="none" stroke="rgba(56,189,248,0.25)" stroke-dasharray="3,3" stroke-width="1"/>
+
+  <!-- Moon / Sun Flare -->
+  <circle cx="330" cy="50" r="18" fill="#f8fafc" opacity="0.15" filter="url(#glowNyc)"/>
+  <circle cx="330" cy="50" r="10" fill="#f8fafc" opacity="0.85"/>
+
+  <!-- Distant Background Skylines -->
+  <path d="M0 160 L25 155 L40 162 L60 148 L75 162 L105 145 L130 158 L160 142 L185 155 L220 140 L255 156 L290 145 L320 158 L360 150 L400 160 L400 200 L0 200 Z" fill="#081426" opacity="0.75"/>
+
+  <!-- Midground Manhattan High-Rises -->
+  <rect x="30" y="110" width="34" height="90" fill="#0b1f38"/>
+  <rect x="75" y="125" width="28" height="75" fill="#0e2440"/>
+  <rect x="115" y="90" width="38" height="110" fill="#0b1d36"/>
+  <polygon points="134,70 132,90 136,90" fill="#38bdf8"/>
+  <rect x="165" y="105" width="30" height="95" fill="#0e233d"/>
+  <rect x="270" y="115" width="35" height="85" fill="#0c1e36"/>
+  <rect x="315" y="98" width="32" height="102" fill="#0a1a30"/>
+  <polygon points="331,78 329,98 333,98" fill="#38bdf8"/>
+  <rect x="355" y="120" width="36" height="80" fill="#081628"/>
+
+  <!-- Iconic One World Trade Center (Dominant Landmark) -->
+  <polygon points="215,35 228,85 242,85 255,35" fill="none"/>
+  <!-- Spire -->
+  <line x1="235" y1="20" x2="235" y2="70" stroke="#00f2fe" stroke-width="2.5" filter="url(#glowNyc)"/>
+  <circle cx="235" cy="20" r="3" fill="#ff0044" filter="url(#glowNyc)"/>
+  <!-- Facet Polygon -->
+  <polygon points="235,70 212,110 212,200 235,200" fill="#1e3a8a"/>
+  <polygon points="235,70 258,110 258,200 235,200" fill="#0f172a"/>
+  <polygon points="235,70 220,110 235,200" fill="#38bdf8" opacity="0.35"/>
+  <polygon points="235,70 250,110 235,200" fill="#60a5fa" opacity="0.25"/>
+
+  <!-- Window Illumination Patterns -->
+  <g fill="#fde047" opacity="0.65">
+    <rect x="34" y="116" width="3" height="2"/>
+    <rect x="42" y="116" width="3" height="2"/>
+    <rect x="52" y="116" width="3" height="2"/>
+    <rect x="34" y="126" width="3" height="2"/>
+    <rect x="52" y="126" width="3" height="2"/>
+    <rect x="34" y="140" width="3" height="2"/>
+    <rect x="42" y="140" width="3" height="2"/>
+    <rect x="120" y="98" width="3" height="2"/>
+    <rect x="130" y="98" width="3" height="2"/>
+    <rect x="140" y="98" width="3" height="2"/>
+    <rect x="120" y="112" width="3" height="2"/>
+    <rect x="140" y="112" width="3" height="2"/>
+    <rect x="120" y="130" width="3" height="2"/>
+    <rect x="130" y="130" width="3" height="2"/>
+    <rect x="220" y="120" width="3" height="2"/>
+    <rect x="226" y="120" width="3" height="2"/>
+    <rect x="242" y="120" width="3" height="2"/>
+    <rect x="220" y="135" width="3" height="2"/>
+    <rect x="246" y="135" width="3" height="2"/>
+    <rect x="222" y="150" width="3" height="2"/>
+    <rect x="244" y="150" width="3" height="2"/>
+    <rect x="275" y="124" width="3" height="2"/>
+    <rect x="285" y="124" width="3" height="2"/>
+    <rect x="295" y="124" width="3" height="2"/>
+    <rect x="320" y="108" width="3" height="2"/>
+    <rect x="330" y="108" width="3" height="2"/>
+    <rect x="340" y="108" width="3" height="2"/>
+  </g>
+
+  <!-- Brooklyn Bridge Silhouette -->
+  <path d="M 0 178 Q 80 162 160 182" fill="none" stroke="#38bdf8" stroke-width="1.8" opacity="0.6"/>
+  <line x1="80" y1="162" x2="80" y2="200" stroke="#00f2fe" stroke-width="2.5"/>
+  <line x1="120" y1="168" x2="120" y2="200" stroke="#00f2fe" stroke-width="1.5" opacity="0.8"/>
+
+  <!-- East River Water & Specular Reflection -->
+  <rect x="0" y="200" width="400" height="40" fill="url(#waterNyc)"/>
+  <path d="M 0 200 C 60 202 140 198 220 202 C 300 204 360 201 400 202" fill="none" stroke="#00f2fe" stroke-width="1.2" opacity="0.5"/>
+  <ellipse cx="235" cy="208" rx="40" ry="3" fill="#00f2fe" opacity="0.35" filter="url(#glowNyc)"/>
+  <ellipse cx="130" cy="214" rx="25" ry="2" fill="#38bdf8" opacity="0.25"/>
+
+  <!-- Scrim Gradient at Bottom for Crisp Text Contrast -->
+  <rect x="0" y="130" width="400" height="110" fill="url(#waterNyc)" opacity="0.75"/>
+
+  <!-- High-Tech Metropolis HUD Badge -->
+  <g transform="translate(14, 16)">
+    <rect width="110" height="22" rx="11" fill="rgba(3,8,17,0.85)" stroke="#00f2fe" stroke-width="1.2"/>
+    <circle cx="12" cy="11" r="4" fill="#00ff88" filter="url(#glowNyc)"/>
+    <text x="24" y="15" font-family="'Orbitron', sans-serif" font-size="9" font-weight="900" fill="#00f2fe" letter-spacing="1">NYC // 3D</text>
+  </g>
+
+  <!-- GPS Coordinates Stamp -->
+  <text x="386" y="28" font-family="'Share Tech Mono', monospace" font-size="8.5" fill="#38bdf8" text-anchor="end" opacity="0.85">40.7128° N, 74.0060° W</text>
+</svg>

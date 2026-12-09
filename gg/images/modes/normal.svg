@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" width="100%" height="100%">
+  <defs>
+    <linearGradient id="normBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#051923"/>
+      <stop offset="60%" stop-color="#003554"/>
+      <stop offset="100%" stop-color="#006494"/>
+    </linearGradient>
+    <radialGradient id="gpsGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.9"/>
+      <stop offset="60%" stop-color="#0582ca" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#003554" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="400" height="220" fill="url(#normBg)"/>
+
+  <!-- Tech Grid Lines -->
+  <line x1="0" y1="55" x2="400" y2="55" stroke="#00a8e8" stroke-width="0.5" opacity="0.3"/>
+  <line x1="0" y1="110" x2="400" y2="110" stroke="#00a8e8" stroke-width="0.5" opacity="0.3"/>
+  <line x1="0" y1="165" x2="400" y2="165" stroke="#00a8e8" stroke-width="0.5" opacity="0.3"/>
+  <line x1="100" y1="0" x2="100" y2="220" stroke="#00a8e8" stroke-width="0.5" opacity="0.3"/>
+  <line x1="200" y1="0" x2="200" y2="220" stroke="#00a8e8" stroke-width="0.5" opacity="0.4"/>
+  <line x1="300" y1="0" x2="300" y2="220" stroke="#00a8e8" stroke-width="0.5" opacity="0.3"/>
+
+  <!-- GPS Stabilization Satellite Ring -->
+  <circle cx="200" cy="95" r="55" fill="url(#gpsGlow)"/>
+  <circle cx="200" cy="95" r="50" fill="none" stroke="#00f0ff" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <circle cx="200" cy="95" r="28" fill="none" stroke="#ffffff" stroke-width="1"/>
+  
+  <!-- Crosshairs -->
+  <line x1="130" y1="95" x2="270" y2="95" stroke="#00f0ff" stroke-width="1.5" opacity="0.8"/>
+  <line x1="200" y1="25" x2="200" y2="165" stroke="#00f0ff" stroke-width="1.5" opacity="0.8"/>
+
+  <!-- Quadcopter Silhouette in Center -->
+  <ellipse cx="200" cy="95" rx="14" ry="10" fill="#ffffff"/>
+  <!-- 4 Arms -->
+  <line x1="172" y1="72" x2="228" y2="118" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <line x1="228" y1="72" x2="172" y2="118" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <!-- Rotor discs -->
+  <circle cx="170" cy="70" r="10" fill="none" stroke="#38bdf8" stroke-width="2"/>
+  <circle cx="230" cy="70" r="10" fill="none" stroke="#38bdf8" stroke-width="2"/>
+  <circle cx="170" cy="120" r="10" fill="none" stroke="#38bdf8" stroke-width="2"/>
+  <circle cx="230" cy="120" r="10" fill="none" stroke="#38bdf8" stroke-width="2"/>
+
+  <!-- Satellite Signal Nodes -->
+  <circle cx="160" cy="45" r="3" fill="#10b981"/>
+  <circle cx="240" cy="45" r="3" fill="#10b981"/>
+  <text x="200" y="172" text-anchor="middle" fill="#00f0ff" font-family="'Segoe UI', -apple-system, sans-serif" font-size="14" font-weight="800" letter-spacing="2">NORMAL (P-MODE)</text>
+  <text x="200" y="195" text-anchor="middle" fill="#94a3b8" font-family="'Segoe UI', sans-serif" font-size="11" font-weight="600">GNSS Triple Lock • Auto Hover • 15 m/s Max</text>
+</svg>

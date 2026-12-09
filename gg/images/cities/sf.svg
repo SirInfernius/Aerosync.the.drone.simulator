@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="100%" height="100%">
+  <defs>
+    <linearGradient id="skySf" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="35%" stop-color="#1e293b"/>
+      <stop offset="65%" stop-color="#b45309"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="bayWater" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0c2538"/>
+      <stop offset="100%" stop-color="#020813"/>
+    </linearGradient>
+    <filter id="glowSf" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Sunset Sky -->
+  <rect width="400" height="200" fill="url(#skySf)"/>
+
+  <!-- Golden Gate Sun -->
+  <circle cx="85" cy="115" r="28" fill="#fef08a" opacity="0.4" filter="url(#glowSf)"/>
+  <circle cx="85" cy="115" r="16" fill="#fef08a" opacity="0.9"/>
+
+  <!-- Distant Marin Headlands Hills -->
+  <path d="M0 160 Q 60 130 140 165 Q 220 145 300 170 L400 170 L400 200 L0 200 Z" fill="#0f172a" opacity="0.85"/>
+
+  <!-- Rolling Bay Fog Layer -->
+  <ellipse cx="160" cy="160" rx="140" ry="12" fill="#e2e8f0" opacity="0.25" filter="url(#glowSf)"/>
+  <ellipse cx="280" cy="165" rx="120" ry="10" fill="#e2e8f0" opacity="0.30" filter="url(#glowSf)"/>
+
+  <!-- Golden Gate Bridge Tower (Left Side) -->
+  <g stroke="#ea580c" stroke-width="2.5" fill="#c2410c">
+    <!-- Main Tower Columns -->
+    <line x1="65" y1="65" x2="65" y2="195" stroke-width="3.5"/>
+    <line x1="85" y1="65" x2="85" y2="195" stroke-width="3.5"/>
+    <!-- Cross Struts -->
+    <line x1="65" y1="85" x2="85" y2="85" stroke-width="2"/>
+    <line x1="65" y1="115" x2="85" y2="115" stroke-width="2"/>
+    <line x1="65" y1="145" x2="85" y2="145" stroke-width="2"/>
+    <line x1="65" y1="175" x2="85" y2="175" stroke-width="2"/>
+    <!-- Main Suspension Cables -->
+    <path d="M 0 120 Q 75 145 150 178" fill="none" stroke="#f97316" stroke-width="2"/>
+    <path d="M 75 65 Q 120 135 220 178" fill="none" stroke="#f97316" stroke-width="2.2"/>
+    <!-- Vertical Suspenders -->
+    <line x1="100" y1="105" x2="100" y2="176" stroke-width="0.8" stroke="#fdba74"/>
+    <line x1="120" y1="130" x2="120" y2="177" stroke-width="0.8" stroke="#fdba74"/>
+    <line x1="140" y1="150" x2="140" y2="178" stroke-width="0.8" stroke="#fdba74"/>
+  </g>
+
+  <!-- Downtown SF Skyline (Transamerica & Salesforce Tower) -->
+  <!-- Transamerica Pyramid -->
+  <polygon points="265,70 252,195 278,195" fill="#1e293b"/>
+  <polygon points="265,70 265,195 278,195" fill="#0f172a"/>
+  <line x1="265" y1="50" x2="265" y2="70" stroke="#f59e0b" stroke-width="2" filter="url(#glowSf)"/>
+  <!-- Wing Spire -->
+  <line x1="260" y1="140" x2="270" y2="140" stroke="#38bdf8" stroke-width="1.5"/>
+
+  <!-- Salesforce Tower (Curved Summit) -->
+  <path d="M 310 195 L 310 80 Q 325 55 340 80 L 340 195 Z" fill="#0f172a"/>
+  <path d="M 310 195 L 310 80 Q 325 55 325 195 Z" fill="#1e293b"/>
+  <!-- Crown Illumination -->
+  <ellipse cx="325" cy="75" rx="12" ry="5" fill="#38bdf8" opacity="0.6" filter="url(#glowSf)"/>
+
+  <!-- Embarcadero High-Rises -->
+  <rect x="220" y="130" width="25" height="65" fill="#1e293b"/>
+  <rect x="285" y="115" width="22" height="80" fill="#172554"/>
+  <rect x="345" y="110" width="30" height="85" fill="#1e293b"/>
+  <rect x="380" y="135" width="20" height="60" fill="#0f172a"/>
+
+  <!-- Window Glows -->
+  <g fill="#fde047" opacity="0.7">
+    <rect x="260" y="100" width="2" height="2"/>
+    <rect x="268" y="100" width="2" height="2"/>
+    <rect x="258" y="120" width="2" height="2"/>
+    <rect x="270" y="120" width="2" height="2"/>
+    <rect x="256" y="150" width="3" height="2"/>
+    <rect x="272" y="150" width="3" height="2"/>
+    <rect x="318" y="95" width="3" height="2"/>
+    <rect x="328" y="95" width="3" height="2"/>
+    <rect x="318" y="120" width="3" height="2"/>
+    <rect x="328" y="120" width="3" height="2"/>
+    <rect x="318" y="145" width="3" height="2"/>
+    <rect x="328" y="145" width="3" height="2"/>
+  </g>
+
+  <!-- San Francisco Bay Water -->
+  <rect x="0" y="195" width="400" height="45" fill="url(#bayWater)"/>
+  <ellipse cx="85" cy="202" rx="45" ry="3" fill="#f59e0b" opacity="0.45" filter="url(#glowSf)"/>
+  <ellipse cx="265" cy="204" rx="30" ry="2" fill="#38bdf8" opacity="0.3"/>
+
+  <!-- Scrim Gradient -->
+  <rect x="0" y="130" width="400" height="110" fill="url(#bayWater)" opacity="0.75"/>
+
+  <!-- High-Tech Badge -->
+  <g transform="translate(14, 16)">
+    <rect width="110" height="22" rx="11" fill="rgba(3,8,17,0.85)" stroke="#f59e0b" stroke-width="1.2"/>
+    <circle cx="12" cy="11" r="4" fill="#f59e0b" filter="url(#glowSf)"/>
+    <text x="24" y="15" font-family="'Orbitron', sans-serif" font-size="9" font-weight="900" fill="#f59e0b" letter-spacing="1">SF // 3D</text>
+  </g>
+
+  <text x="386" y="28" font-family="'Share Tech Mono', monospace" font-size="8.5" fill="#fbbf24" text-anchor="end" opacity="0.85">37.7925° N, 122.3990° W</text>
+</svg>

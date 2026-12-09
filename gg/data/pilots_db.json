@@ -1,0 +1,162 @@
+{
+  "users": {
+    "shreyash@gmail.com": {
+      "email": "shreyash@gmail.com",
+      "passwordHash": "fed8d70279c2a3f6e9afdb9f8eb379b0fdff4f04d076e76beec128dacaf487af",
+      "pilotName": "SHREYASH",
+      "pilotId": "AS-7824",
+      "createdAt": 1791221800097,
+      "lastLogin": 1791223822851,
+      "stats": {
+        "ap": 6883,
+        "arrowPoints": 4820,
+        "level": 5,
+        "rank": "FLIGHT LIEUTENANT",
+        "xp": 4200,
+        "flightSeconds": 25.171600000001714,
+        "topSpeedKmh": 61,
+        "distanceKm": 0.5614772701155203,
+        "stuntsCount": 0,
+        "gatesCount": 0,
+        "photosCount": 0
+      },
+      "preferences": {
+        "preferredDrone": "mavic3",
+        "droneColor": "#00f2fe",
+        "hardwarePreset": "i3-turbo"
+      },
+      "lastActive": 1791237722189
+    },
+    "testpilot@gmail.com": {
+      "email": "testpilot@gmail.com",
+      "passwordHash": "ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f",
+      "pilotName": "TEST ACE",
+      "pilotId": "AS-7624",
+      "createdAt": 1791221825511,
+      "lastLogin": 1791221825511,
+      "stats": {
+        "ap": 100,
+        "arrowPoints": 10,
+        "level": 1,
+        "rank": "CADET PILOT",
+        "xp": 200,
+        "flightSeconds": 0,
+        "topSpeedKmh": 0,
+        "distanceKm": 0,
+        "stuntsCount": 0,
+        "gatesCount": 0,
+        "photosCount": 0
+      },
+      "preferences": {
+        "preferredDrone": "mavic3",
+        "droneColor": "#00f2fe",
+        "hardwarePreset": "i3-turbo"
+      }
+    },
+    "testpilot@aerosync.com": {
+      "email": "testpilot@aerosync.com",
+      "passwordHash": "95d30169a59c418b52013315fc81bc99fdf0a7b03a116f346ab628496f349ed5",
+      "pilotName": "TESTPILOT",
+      "pilotId": "AS-9295",
+      "createdAt": 1791223656394,
+      "lastLogin": 1791223656394,
+      "stats": {
+        "ap": 1450,
+        "arrowPoints": 120,
+        "level": 5,
+        "rank": "FLIGHT LIEUTENANT",
+        "xp": 4200,
+        "flightSeconds": 1850,
+        "topSpeedKmh": 124.2,
+        "distanceKm": 22.4,
+        "stuntsCount": 24,
+        "gatesCount": 38,
+        "photosCount": 16
+      },
+      "preferences": {
+        "preferredDrone": "mavic3",
+        "droneColor": "#f59e0b",
+        "hardwarePreset": "i3-turbo"
+      }
+    },
+    "batman@aerosync.com": {
+      "email": "batman@aerosync.com",
+      "passwordHash": "8f3de9cfbdcd62f8ac89ce64d87b7f8d92e6ae84f90dcd3d8df076d30c4688aa",
+      "pilotName": "BATMAN",
+      "pilotId": "AS-7628",
+      "createdAt": 1791223822843,
+      "lastLogin": 1791223822843,
+      "stats": {
+        "ap": 1450,
+        "arrowPoints": 120,
+        "level": 5,
+        "rank": "FLIGHT LIEUTENANT",
+        "xp": 4200,
+        "flightSeconds": 1850,
+        "topSpeedKmh": 124.2,
+        "distanceKm": 22.4,
+        "stuntsCount": 24,
+        "gatesCount": 38,
+        "photosCount": 16
+      },
+      "preferences": {
+        "preferredDrone": "mavic3",
+        "droneColor": "#f59e0b",
+        "hardwarePreset": "i3-turbo"
+      }
+    },
+    "pilot.sky@gmail.com": {
+      "email": "pilot.sky@gmail.com",
+      "passwordHash": "ce11de78d8dfa68ceee296bb367ea38e0d299e4aa85ece08af7dff48337f5e38",
+      "pilotName": "SKYWALKER",
+      "pilotId": "AS-3233",
+      "createdAt": 1791223822857,
+      "lastLogin": 1791223822857,
+      "stats": {
+        "ap": 1450,
+        "arrowPoints": 120,
+        "level": 5,
+        "rank": "FLIGHT LIEUTENANT",
+        "xp": 4200,
+        "flightSeconds": 1850,
+        "topSpeedKmh": 124.2,
+        "distanceKm": 22.4,
+        "stuntsCount": 24,
+        "gatesCount": 38,
+        "photosCount": 16
+      },
+      "preferences": {
+        "preferredDrone": "mavic3",
+        "droneColor": "#f59e0b",
+        "hardwarePreset": "i3-turbo"
+      }
+    },
+    "shreyash@aerosync.com": {
+      "email": "shreyash@aerosync.com",
+      "passwordHash": "fed8d70279c2a3f6e9afdb9f8eb379b0fdff4f04d076e76beec128dacaf487af",
+      "pilotName": "SHREYASH",
+      "pilotId": "AS-9601",
+      "createdAt": 1791341601004,
+      "lastLogin": 1791342391768,
+      "stats": {
+        "ap": 1450,
+        "arrowPoints": 120,
+        "level": 5,
+        "rank": "FLIGHT LIEUTENANT",
+        "xp": 4200,
+        "flightSeconds": 0,
+        "topSpeedKmh": 0,
+        "distanceKm": 0,
+        "stuntsCount": 0,
+        "gatesCount": 0,
+        "photosCount": 0
+      },
+      "preferences": {
+        "preferredDrone": "mavic3",
+        "droneColor": "#00f2fe",
+        "hardwarePreset": "i3-turbo"
+      },
+      "lastActive": 1791342543651
+    }
+  }
+}

@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="100%" height="100%">
+  <defs>
+    <linearGradient id="skySingapore" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#020816"/>
+      <stop offset="45%" stop-color="#071e3d"/>
+      <stop offset="80%" stop-color="#143b68"/>
+      <stop offset="100%" stop-color="#00f2fe"/>
+    </linearGradient>
+    <linearGradient id="bayWater" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#051c33"/>
+      <stop offset="100%" stop-color="#020811"/>
+    </linearGradient>
+    <linearGradient id="mbsGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1b497a"/>
+      <stop offset="100%" stop-color="#0a1f36"/>
+    </linearGradient>
+    <linearGradient id="skyparkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00f2fe"/>
+      <stop offset="50%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#00f2fe"/>
+    </linearGradient>
+    <filter id="glowSg" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Sky -->
+  <rect width="400" height="175" fill="url(#skySingapore)"/>
+
+  <!-- Stars & Moon Glow -->
+  <circle cx="60" cy="30" r="1.5" fill="#00ff88" opacity="0.8"/>
+  <circle cx="120" cy="22" r="1.2" fill="#ffffff" opacity="0.9"/>
+  <circle cx="340" cy="28" r="1.6" fill="#00f2fe" opacity="0.8"/>
+  <circle cx="375" cy="45" r="1.2" fill="#ffffff" opacity="0.7"/>
+
+  <!-- Marina Bay Water Surface -->
+  <rect y="175" width="400" height="65" fill="url(#bayWater)"/>
+  <line x1="0" y1="175" x2="400" y2="175" stroke="#00f2fe" stroke-width="1.2" opacity="0.7"/>
+
+  <!-- Background Financial District Skyscrapers -->
+  <rect x="25" y="85" width="28" height="90" fill="#06182c"/>
+  <rect x="58" y="65" width="35" height="110" fill="#08213b"/>
+  <polygon points="75,38 72,65 78,65" fill="#00f2fe" opacity="0.8"/>
+  <rect x="98" y="90" width="24" height="85" fill="#06182c"/>
+
+  <!-- Gardens by the Bay Supertrees (Left) -->
+  <path d="M 12 175 Q 18 140 10 120 Q 25 110 40 120 Q 32 140 38 175 Z" fill="#0d3153"/>
+  <circle cx="25" cy="115" r="16" fill="none" stroke="#00ff88" stroke-width="2" stroke-dasharray="3,3" filter="url(#glowSg)"/>
+
+  <!-- Iconic Marina Bay Sands (Three Towers + Cantilever SkyPark) -->
+  <!-- Tower 1 -->
+  <polygon points="150,85 174,85 170,175 146,175" fill="url(#mbsGrad)"/>
+  <!-- Tower 2 -->
+  <polygon points="190,85 214,85 211,175 187,175" fill="url(#mbsGrad)"/>
+  <!-- Tower 3 -->
+  <polygon points="230,85 254,85 252,175 228,175" fill="url(#mbsGrad)"/>
+
+  <!-- Illuminated Windows on Towers -->
+  <g fill="#00f2fe" opacity="0.7">
+    <rect x="154" y="95" width="3" height="4"/><rect x="162" y="95" width="3" height="4"/>
+    <rect x="154" y="110" width="3" height="4"/><rect x="162" y="110" width="3" height="4"/>
+    <rect x="153" y="125" width="3" height="4"/><rect x="161" y="125" width="3" height="4"/>
+    <rect x="152" y="140" width="3" height="4"/><rect x="160" y="140" width="3" height="4"/>
+    
+    <rect x="195" y="95" width="3" height="4"/><rect x="203" y="95" width="3" height="4"/>
+    <rect x="195" y="110" width="3" height="4"/><rect x="203" y="110" width="3" height="4"/>
+    <rect x="194" y="125" width="3" height="4"/><rect x="202" y="125" width="3" height="4"/>
+    <rect x="193" y="140" width="3" height="4"/><rect x="201" y="140" width="3" height="4"/>
+
+    <rect x="235" y="95" width="3" height="4"/><rect x="243" y="95" width="3" height="4"/>
+    <rect x="235" y="110" width="3" height="4"/><rect x="243" y="110" width="3" height="4"/>
+    <rect x="234" y="125" width="3" height="4"/><rect x="242" y="125" width="3" height="4"/>
+    <rect x="233" y="140" width="3" height="4"/><rect x="241" y="140" width="3" height="4"/>
+  </g>
+
+  <!-- SkyPark Boat Deck (spans across all 3 towers + left cantilever) -->
+  <path d="M 125,82 Q 135,76 270,76 Q 285,78 288,83 Q 270,86 135,86 Z" fill="url(#skyparkGrad)" filter="url(#glowSg)"/>
+  <!-- Infinity Pool Shimmer Edge -->
+  <path d="M 132,80 L 275,80" stroke="#ffffff" stroke-width="1.8" filter="url(#glowSg)"/>
+
+  <!-- Right High-Rise Skyline (One Raffles Quay & MBFC) -->
+  <rect x="272" y="72" width="32" height="103" fill="#092543"/>
+  <polygon points="288,48 285,72 291,72" fill="#00ff88" opacity="0.9"/>
+  <rect x="310" y="55" width="38" height="120" fill="#0c2d52"/>
+  <polygon points="329,32 326,55 332,55" fill="#00f2fe" opacity="0.9" filter="url(#glowSg)"/>
+  <rect x="354" y="80" width="28" height="95" fill="#08213b"/>
+
+  <!-- Water Reflections -->
+  <g opacity="0.45" filter="url(#glowSg)">
+    <line x1="150" y1="182" x2="170" y2="182" stroke="#00f2fe" stroke-width="2"/>
+    <line x1="190" y1="185" x2="210" y2="185" stroke="#00f2fe" stroke-width="2.2"/>
+    <line x1="230" y1="182" x2="250" y2="182" stroke="#00f2fe" stroke-width="2"/>
+    <line x1="315" y1="188" x2="335" y2="188" stroke="#00ff88" stroke-width="2"/>
+    <line x1="135" y1="196" x2="265" y2="196" stroke="#00f2fe" stroke-width="1.2" stroke-dasharray="8,6"/>
+  </g>
+</svg>

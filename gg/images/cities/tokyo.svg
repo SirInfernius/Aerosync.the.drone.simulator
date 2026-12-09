@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="100%" height="100%">
+  <defs>
+    <linearGradient id="skyTokyo" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#050814"/>
+      <stop offset="50%" stop-color="#0d1b38"/>
+      <stop offset="85%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#312e81"/>
+    </linearGradient>
+    <filter id="glowTokyo" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Cyberpunk Night Sky -->
+  <rect width="400" height="200" fill="url(#skyTokyo)"/>
+
+  <!-- Distant Holographic Grid -->
+  <g opacity="0.15" stroke="#ec4899" stroke-width="0.8">
+    <line x1="0" y1="50" x2="400" y2="50"/>
+    <line x1="0" y1="90" x2="400" y2="90"/>
+    <line x1="0" y1="130" x2="400" y2="130"/>
+    <line x1="100" y1="0" x2="100" y2="170"/>
+    <line x1="200" y1="0" x2="200" y2="170"/>
+    <line x1="300" y1="0" x2="300" y2="170"/>
+  </g>
+
+  <!-- Distant Skyline Blocks -->
+  <path d="M0 155 L30 150 L60 158 L90 142 L130 155 L160 140 L200 150 L240 138 L280 152 L320 144 L360 154 L400 148 L400 200 L0 200 Z" fill="#090d20" opacity="0.9"/>
+
+  <!-- Tokyo Tower (Right-Center) -->
+  <g stroke="#ef4444" stroke-width="1.2">
+    <!-- Spire -->
+    <line x1="310" y1="25" x2="310" y2="55" stroke="#ffffff" stroke-width="2" filter="url(#glowTokyo)"/>
+    <circle cx="310" cy="25" r="3" fill="#ff0055" filter="url(#glowTokyo)"/>
+
+    <!-- Upper Observation Deck -->
+    <polygon points="306,55 304,80 316,80 314,55" fill="#f8fafc"/>
+    <rect x="302" y="80" width="16" height="6" fill="#ef4444"/>
+
+    <!-- Main Deck -->
+    <polygon points="304,86 298,125 322,125 316,86" fill="#f8fafc"/>
+    <rect x="294" y="125" width="32" height="9" fill="#ef4444"/>
+    <rect x="296" y="127" width="28" height="5" fill="#ffffff"/>
+
+    <!-- Tower Legs -->
+    <line x1="298" y1="134" x2="275" y2="195" stroke="#ef4444" stroke-width="3"/>
+    <line x1="322" y1="134" x2="345" y2="195" stroke="#ef4444" stroke-width="3"/>
+    <line x1="304" y1="134" x2="290" y2="195" stroke="#ffffff" stroke-width="1.8"/>
+    <line x1="316" y1="134" x2="330" y2="195" stroke="#ffffff" stroke-width="1.8"/>
+  </g>
+
+  <!-- Shibuya High-Rise Towers & Neon Video Billboards (Left Side) -->
+  <!-- Scramble Square Skyscraper -->
+  <rect x="40" y="75" width="45" height="120" fill="#0f172a" stroke="#38bdf8" stroke-width="0.8"/>
+  <rect x="44" y="82" width="37" height="42" fill="#0284c7" opacity="0.35" filter="url(#glowTokyo)"/>
+  <!-- Neon Billboard Graphics -->
+  <rect x="46" y="86" width="33" height="34" fill="#0369a1"/>
+  <text x="62" y="106" font-family="'Orbitron', sans-serif" font-size="8" font-weight="900" fill="#38bdf8" text-anchor="middle">AEROSYNC</text>
+
+  <!-- Shibuya 109 Iconic Curved Building -->
+  <rect x="95" y="100" width="38" height="95" fill="#1e1b4b"/>
+  <ellipse cx="114" cy="100" rx="19" ry="8" fill="#ec4899" opacity="0.7" filter="url(#glowTokyo)"/>
+  <text x="114" y="118" font-family="'Orbitron', sans-serif" font-size="11" font-weight="900" fill="#f43f5e" text-anchor="middle" letter-spacing="1">109</text>
+
+  <!-- Additional Neon Signs -->
+  <rect x="145" y="115" width="30" height="80" fill="#0d1527"/>
+  <line x1="150" y1="125" x2="150" y2="185" stroke="#22c55e" stroke-width="2" filter="url(#glowTokyo)"/>
+  <line x1="165" y1="120" x2="165" y2="180" stroke="#eab308" stroke-width="2" filter="url(#glowTokyo)"/>
+
+  <!-- Shibuya Scramble Crossing Ground Pattern -->
+  <rect x="0" y="190" width="400" height="50" fill="#030712"/>
+  <!-- Pedestrian Crosswalk Striping (White zebra bars radiating from center) -->
+  <g fill="#ffffff" opacity="0.65">
+    <rect x="25" y="196" width="18" height="3"/>
+    <rect x="48" y="196" width="18" height="3"/>
+    <rect x="71" y="196" width="18" height="3"/>
+    <rect x="94" y="196" width="18" height="3"/>
+    <rect x="117" y="196" width="18" height="3"/>
+    <rect x="140" y="196" width="18" height="3"/>
+
+    <!-- Diagonal crossing stripe -->
+    <rect x="50" y="208" width="22" height="3" transform="rotate(-25 50 208)"/>
+    <rect x="75" y="208" width="22" height="3" transform="rotate(-25 75 208)"/>
+    <rect x="100" y="208" width="22" height="3" transform="rotate(-25 100 208)"/>
+    <rect x="125" y="208" width="22" height="3" transform="rotate(-25 125 208)"/>
+  </g>
+
+  <!-- Wet Asphalt Neon Reflections -->
+  <ellipse cx="62" cy="208" rx="35" ry="4" fill="#38bdf8" opacity="0.4" filter="url(#glowTokyo)"/>
+  <ellipse cx="114" cy="214" rx="25" ry="3" fill="#ec4899" opacity="0.45" filter="url(#glowTokyo)"/>
+  <ellipse cx="310" cy="208" rx="40" ry="4" fill="#ef4444" opacity="0.4" filter="url(#glowTokyo)"/>
+
+  <!-- Scrim Gradient -->
+  <rect x="0" y="130" width="400" height="110" fill="#030712" opacity="0.75"/>
+
+  <!-- High-Tech Badge -->
+  <g transform="translate(14, 16)">
+    <rect width="120" height="22" rx="11" fill="rgba(3,7,18,0.85)" stroke="#ec4899" stroke-width="1.2"/>
+    <circle cx="12" cy="11" r="4" fill="#ec4899" filter="url(#glowTokyo)"/>
+    <text x="24" y="15" font-family="'Orbitron', sans-serif" font-size="9" font-weight="900" fill="#ec4899" letter-spacing="1">TOKYO // 3D</text>
+  </g>
+
+  <text x="386" y="28" font-family="'Share Tech Mono', monospace" font-size="8.5" fill="#f472b6" text-anchor="end" opacity="0.85">35.6580° N, 139.7016° E</text>
+</svg>

@@ -1,0 +1,47 @@
+{
+  "world": "AeroSync Infinite Fusion World",
+  "version": "2.0",
+  "type": "runtime-infinite-streamed",
+  "tile_size": 1800,
+  "active_radius_tiles": 2,
+  "unload_radius_tiles": 3,
+  "source_districts": [
+    {
+      "id": "bigcity",
+      "path": "source_assets/gm_bigcity/scene.gltf",
+      "role": "dense urban core"
+    },
+    {
+      "id": "citymap",
+      "path": "source_assets/city_map/scene.gltf",
+      "role": "wide city/road district"
+    }
+  ],
+  "generation": {
+    "tile_variants": 12,
+    "rotation_degrees": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "mirror_variants": true,
+    "deterministic_seed": 731928,
+    "seam_road_width": 42,
+    "park_probability": 0.18,
+    "water_probability": 0.06,
+    "mission_probability": 0.1
+  },
+  "features": [
+    "infinite grid streaming",
+    "seam-aligned road corridors",
+    "two-source district fusion",
+    "deterministic procedural variation",
+    "dynamic tile loading/unloading",
+    "2D radar/minimap",
+    "checkpoint and mission markers",
+    "free-flight spawn",
+    "keyboard camera controls",
+    "drone-ready world coordinates"
+  ]
+}

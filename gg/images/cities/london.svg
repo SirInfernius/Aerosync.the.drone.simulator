@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" width="100%" height="100%">
+  <defs>
+    <linearGradient id="lonSky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#071326"/>
+      <stop offset="50%" stop-color="#11294a"/>
+      <stop offset="85%" stop-color="#213a60"/>
+      <stop offset="100%" stop-color="#3d4960"/>
+    </linearGradient>
+    <linearGradient id="thamesGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0a1829"/>
+      <stop offset="50%" stop-color="#122538"/>
+      <stop offset="100%" stop-color="#07101c"/>
+    </linearGradient>
+    <linearGradient id="shardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7fe3ff" stop-opacity="0.85"/>
+      <stop offset="40%" stop-color="#3578a0" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#142b40" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="bridgeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#243b55"/>
+      <stop offset="50%" stop-color="#4c698d"/>
+      <stop offset="100%" stop-color="#243b55"/>
+    </linearGradient>
+    <radialGradient id="clockGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffeaa7" stop-opacity="1"/>
+      <stop offset="70%" stop-color="#fdcb6e" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#e17055" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="londonMoon" cx="40%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#94a3b8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Sky -->
+  <rect width="600" height="340" fill="url(#lonSky)"/>
+
+  <!-- Stars / Atmosphere -->
+  <circle cx="95" cy="45" r="1.5" fill="#ffffff" opacity="0.8"/>
+  <circle cx="160" cy="70" r="1" fill="#7fe3ff" opacity="0.7"/>
+  <circle cx="230" cy="35" r="1.5" fill="#ffffff" opacity="0.9"/>
+  <circle cx="480" cy="55" r="1" fill="#ffffff" opacity="0.75"/>
+  <circle cx="530" cy="85" r="1.5" fill="#7fe3ff" opacity="0.6"/>
+  <circle cx="430" cy="40" r="28" fill="url(#londonMoon)" opacity="0.35"/>
+
+  <!-- London Fog Horizon Glow -->
+  <ellipse cx="300" cy="270" rx="360" ry="70" fill="#fdcb6e" opacity="0.12"/>
+  <ellipse cx="140" cy="260" rx="160" ry="50" fill="#00d2ff" opacity="0.08"/>
+
+  <!-- Distant Silhouette Skyline (City of London, Gherkin, Walkie Talkie) -->
+  <path d="M0,270 L30,265 L45,265 L50,250 L60,250 L65,268 L100,268 L110,240 L125,235 L135,240 L145,268 L280,268 L290,230 L310,220 L330,230 L340,268 L600,268 L600,270 Z" fill="#0b1726" opacity="0.9"/>
+
+  <!-- The Shard (Iconic 310m Pyramid Pinnacle) -->
+  <polygon points="460,50 435,270 495,270" fill="url(#shardGrad)"/>
+  <polygon points="460,50 460,270 495,270" fill="#0e2338" opacity="0.5"/>
+  <!-- Shard Spire light -->
+  <circle cx="460" cy="50" r="3" fill="#ff4d4d"/>
+  <line x1="460" y1="50" x2="460" y2="270" stroke="#7fe3ff" stroke-width="1.2" opacity="0.6"/>
+  <!-- Horizontal floor bands on Shard -->
+  <line x1="454" y1="100" x2="468" y2="100" stroke="#b2f5ea" stroke-width="0.75" opacity="0.7"/>
+  <line x1="448" y1="140" x2="476" y2="140" stroke="#b2f5ea" stroke-width="0.75" opacity="0.7"/>
+  <line x1="442" y1="180" x2="484" y2="180" stroke="#b2f5ea" stroke-width="0.75" opacity="0.7"/>
+  <line x1="437" y1="230" x2="492" y2="230" stroke="#b2f5ea" stroke-width="0.75" opacity="0.7"/>
+
+  <!-- Big Ben / Elizabeth Tower (Westminster) -->
+  <!-- Base & Spire -->
+  <rect x="90" y="140" width="44" height="130" fill="#1b2a3d"/>
+  <polygon points="112,65 92,140 132,140" fill="#22364e"/>
+  <polygon points="112,45 110,65 114,65" fill="#f59e0b"/>
+  <!-- Decorative Gables -->
+  <polygon points="112,90 98,125 126,125" fill="#d97706" opacity="0.8"/>
+  <rect x="94" y="125" width="36" height="15" fill="#2d4360"/>
+  <!-- Glowing Clock Face -->
+  <circle cx="112" cy="155" r="16" fill="url(#clockGlow)"/>
+  <circle cx="112" cy="155" r="12" fill="#fffbeb"/>
+  <line x1="112" y1="155" x2="112" y2="147" stroke="#1e293b" stroke-width="2"/>
+  <line x1="112" y1="155" x2="119" y2="155" stroke="#1e293b" stroke-width="1.8"/>
+  <!-- Tower vertical fluting -->
+  <line x1="98" y1="175" x2="98" y2="270" stroke="#fcd34d" stroke-width="1" opacity="0.5"/>
+  <line x1="105" y1="175" x2="105" y2="270" stroke="#fcd34d" stroke-width="1" opacity="0.5"/>
+  <line x1="119" y1="175" x2="119" y2="270" stroke="#fcd34d" stroke-width="1" opacity="0.5"/>
+  <line x1="126" y1="175" x2="126" y2="270" stroke="#fcd34d" stroke-width="1" opacity="0.5"/>
+
+  <!-- Houses of Parliament wing -->
+  <rect x="134" y="210" width="90" height="60" fill="#182637"/>
+  <polygon points="145,190 140,210 150,210" fill="#2a3f58"/>
+  <polygon points="175,185 170,210 180,210" fill="#2a3f58"/>
+  <polygon points="205,190 200,210 210,210" fill="#2a3f58"/>
+
+  <!-- Tower Bridge (Foreground Iconic Cross-River Icon) -->
+  <!-- Left Pier & Tower -->
+  <rect x="250" y="150" width="32" height="110" fill="url(#bridgeGrad)"/>
+  <polygon points="266,115 248,150 284,150" fill="#475569"/>
+  <circle cx="266" cy="115" r="3" fill="#38bdf8"/>
+  <rect x="256" y="165" width="20" height="25" rx="3" fill="#0f172a"/>
+  <rect x="258" y="200" width="16" height="40" rx="8" fill="#0f172a"/>
+
+  <!-- Right Pier & Tower -->
+  <rect x="348" y="150" width="32" height="110" fill="url(#bridgeGrad)"/>
+  <polygon points="364,115 346,150 382,150" fill="#475569"/>
+  <circle cx="364" cy="115" r="3" fill="#38bdf8"/>
+  <rect x="354" y="165" width="20" height="25" rx="3" fill="#0f172a"/>
+  <rect x="356" y="200" width="16" height="40" rx="8" fill="#0f172a"/>
+
+  <!-- Upper Walkways -->
+  <rect x="270" y="152" width="90" height="5" fill="#38bdf8" opacity="0.9"/>
+  <rect x="270" y="160" width="90" height="4" fill="#0284c7"/>
+  <!-- Lattice walkway braces -->
+  <line x1="280" y1="152" x2="295" y2="164" stroke="#67e8f9" stroke-width="1"/>
+  <line x1="295" y1="152" x2="310" y2="164" stroke="#67e8f9" stroke-width="1"/>
+  <line x1="310" y1="152" x2="325" y2="164" stroke="#67e8f9" stroke-width="1"/>
+  <line x1="325" y1="152" x2="340" y2="164" stroke="#67e8f9" stroke-width="1"/>
+
+  <!-- Suspension Cables -->
+  <path d="M250,150 Q180,210 130,245" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+  <path d="M380,150 Q450,210 500,245" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+  <!-- Vertical suspension hangers -->
+  <line x1="210" y1="195" x2="210" y2="245" stroke="#38bdf8" stroke-width="0.8" opacity="0.8"/>
+  <line x1="170" y1="225" x2="170" y2="245" stroke="#38bdf8" stroke-width="0.8" opacity="0.8"/>
+  <line x1="420" y1="195" x2="420" y2="245" stroke="#38bdf8" stroke-width="0.8" opacity="0.8"/>
+  <line x1="460" y1="225" x2="460" y2="245" stroke="#38bdf8" stroke-width="0.8" opacity="0.8"/>
+
+  <!-- Bridge Roadway Bascules -->
+  <rect x="120" y="243" width="390" height="7" fill="#1e293b"/>
+  <rect x="120" y="247" width="390" height="3" fill="#0284c7"/>
+
+  <!-- Traffic / Vehicle light streaks on bridge -->
+  <line x1="140" y1="244" x2="245" y2="244" stroke="#ef4444" stroke-width="1.8" opacity="0.9"/>
+  <line x1="285" y1="244" x2="345" y2="244" stroke="#fbbf24" stroke-width="1.8" opacity="0.9"/>
+  <line x1="385" y1="244" x2="490" y2="244" stroke="#ffffff" stroke-width="1.8" opacity="0.9"/>
+
+  <!-- River Thames Water -->
+  <rect x="0" y="258" width="600" height="82" fill="url(#thamesGrad)"/>
+  <!-- River Water Glow & Reflections -->
+  <ellipse cx="112" cy="285" rx="28" ry="8" fill="#f59e0b" opacity="0.25"/>
+  <ellipse cx="266" cy="295" rx="35" ry="7" fill="#38bdf8" opacity="0.3"/>
+  <ellipse cx="364" cy="295" rx="35" ry="7" fill="#38bdf8" opacity="0.3"/>
+  <ellipse cx="460" cy="290" rx="30" ry="6" fill="#67e8f9" opacity="0.25"/>
+  <line x1="40" y1="280" x2="560" y2="280" stroke="#38bdf8" stroke-width="0.5" opacity="0.3"/>
+  <line x1="20" y1="300" x2="580" y2="300" stroke="#38bdf8" stroke-width="0.8" opacity="0.4"/>
+  <line x1="80" y1="320" x2="520" y2="320" stroke="#38bdf8" stroke-width="0.6" opacity="0.25"/>
+
+  <!-- HUD Badging Overlay -->
+  <rect x="16" y="16" width="140" height="26" rx="4" fill="#0f172a" fill-opacity="0.85" stroke="#38bdf8" stroke-width="1"/>
+  <text x="24" y="33" fill="#38bdf8" font-family="'Segoe UI', -apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="1.5">GBR // LONDON</text>
+  <rect x="500" y="16" width="84" height="26" rx="4" fill="#0f172a" fill-opacity="0.85" stroke="#10b981" stroke-width="1"/>
+  <text x="510" y="33" fill="#10b981" font-family="'Segoe UI', -apple-system, sans-serif" font-size="10" font-weight="700" letter-spacing="1">3D TILES</text>
+
+  <text x="20" y="325" fill="#94a3b8" font-family="'Segoe UI', sans-serif" font-size="11" font-weight="600" opacity="0.85">THAMES • TOWER BRIDGE • THE SHARD • 51.5074° N</text>
+</svg>

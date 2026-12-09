@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" width="100%" height="100%">
+  <defs>
+    <linearGradient id="cineBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#181329"/>
+      <stop offset="50%" stop-color="#2c1a4d"/>
+      <stop offset="100%" stop-color="#3d1d5a"/>
+    </linearGradient>
+    <linearGradient id="lensGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a855f7"/>
+      <stop offset="50%" stop-color="#ec4899"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <radialGradient id="apertureGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ec4899" stop-opacity="0.8"/>
+      <stop offset="60%" stop-color="#a855f7" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#181329" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="400" height="220" fill="url(#cineBg)"/>
+
+  <!-- Cinematic 2.39:1 Aspect Ratio Framing Lines -->
+  <rect x="25" y="30" width="350" height="135" rx="8" fill="none" stroke="#a855f7" stroke-width="1.2" stroke-dasharray="8,6" opacity="0.4"/>
+  <!-- Corner marks -->
+  <path d="M 35 45 L 35 35 L 45 35" fill="none" stroke="#ec4899" stroke-width="2"/>
+  <path d="M 365 45 L 365 35 L 355 35" fill="none" stroke="#ec4899" stroke-width="2"/>
+  <path d="M 35 150 L 35 160 L 45 160" fill="none" stroke="#ec4899" stroke-width="2"/>
+  <path d="M 365 150 L 365 160 L 355 160" fill="none" stroke="#ec4899" stroke-width="2"/>
+
+  <!-- Camera Aperture Iris Blades -->
+  <circle cx="200" cy="95" r="48" fill="url(#apertureGlow)"/>
+  <circle cx="200" cy="95" r="42" fill="none" stroke="url(#lensGrad)" stroke-width="3"/>
+  <circle cx="200" cy="95" r="22" fill="#0f0c1b" stroke="#ec4899" stroke-width="1.5"/>
+  <polygon points="186,85 214,85 220,105 180,105" fill="#a855f7" opacity="0.6"/>
+  <polygon points="190,75 210,75 218,92 182,92" fill="#ec4899" opacity="0.6"/>
+  <circle cx="200" cy="95" r="10" fill="#38bdf8"/>
+
+  <!-- Smooth Bezier Spline Curve representing buttery movement -->
+  <path d="M 50 135 C 130 50, 270 140, 350 70" fill="none" stroke="url(#lensGrad)" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="350" cy="70" r="5" fill="#f59e0b"/>
+
+  <!-- Badge -->
+  <rect x="290" y="15" width="95" height="24" rx="4" fill="#0f172a" fill-opacity="0.85" stroke="#ec4899" stroke-width="1"/>
+  <text x="337" y="31" text-anchor="middle" fill="#ec4899" font-family="'Segoe UI', sans-serif" font-size="11" font-weight="800">4K 60FPS</text>
+
+  <text x="200" y="172" text-anchor="middle" fill="#ec4899" font-family="'Segoe UI', -apple-system, sans-serif" font-size="14" font-weight="800" letter-spacing="2">CINEMATIC (C-MODE)</text>
+  <text x="200" y="195" text-anchor="middle" fill="#d8b4fe" font-family="'Segoe UI', sans-serif" font-size="11" font-weight="600">Buttery Smooth Braking • Gentle Gimbal Sweep</text>
+</svg>

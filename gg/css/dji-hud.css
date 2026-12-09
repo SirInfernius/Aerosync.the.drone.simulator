@@ -1,0 +1,662 @@
+@import url('https://fonts.googleapis.com/css2?family=Jura:wght@600;700;800&family=Orbitron:wght@600;800;900&family=Share+Tech+Mono&display=swap');
+
+:root {
+  --dji-cyan: #00f2fe;
+  --dji-teal: #4facfe;
+  --dji-green: #00ff88;
+  --dji-red: #ff334b;
+  --dji-amber: #ffaa00;
+  --dji-gold: #ffd700;
+  --dji-glass-bg: rgba(8, 15, 25, 0.90);
+  --dji-border: rgba(0, 242, 254, 0.35);
+  --dji-glow: 0 0 15px rgba(0, 242, 254, 0.45);
+}
+
+* { box-sizing: border-box; }
+
+body, html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Jura', sans-serif;
+  background-color: #030811;
+  color: #fff;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#canvas-container {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+/* ============================================================
+   CINEMATIC 3-STEP PRE-FLIGHT ENTRANCE WIZARD
+   ============================================================ */
+#entrance-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: radial-gradient(circle at 50% 35%, rgba(10, 28, 48, 0.96) 0%, rgba(3, 8, 15, 0.98) 70%, #010408 100%);
+  backdrop-filter: blur(14px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+#entrance-overlay.hidden {
+  display: none !important;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(1.05);
+}
+
+.entrance-card {
+  width: 100%;
+  max-width: 680px;
+  background: rgba(11, 20, 32, 0.96);
+  border: 1.5px solid var(--dji-cyan);
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9), 0 0 35px rgba(0, 242, 254, 0.28);
+  padding: 22px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: cardPulse 4s infinite alternate;
+}
+
+@keyframes cardPulse {
+  0% { box-shadow: 0 10px 40px rgba(0,0,0,0.8), 0 0 20px rgba(0, 242, 254, 0.2); }
+  100% { box-shadow: 0 15px 60px rgba(0,0,0,0.9), 0 0 40px rgba(0, 242, 254, 0.45); }
+}
+
+.entrance-header {
+  text-align: center;
+  border-bottom: 1px solid rgba(0, 242, 254, 0.2);
+  padding-bottom: 8px;
+}
+
+.entrance-badge {
+  display: inline-block;
+  background: linear-gradient(90deg, #00f2fe, #4facfe);
+  color: #030811;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 3px 12px;
+  border-radius: 20px;
+  letter-spacing: 1.5px;
+  margin-bottom: 4px;
+}
+
+.entrance-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  margin: 4px 0 0 0;
+  color: #fff;
+  text-shadow: 0 0 15px rgba(0, 242, 254, 0.6);
+}
+.entrance-title span { color: var(--dji-cyan); }
+
+.entrance-credits {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 6px;
+}
+
+.credit-badge {
+  font-size: 10.5px;
+  color: #8da0b6;
+  background: rgba(0, 242, 254, 0.08);
+  border: 1px solid rgba(0, 242, 254, 0.2);
+  padding: 2px 10px;
+  border-radius: 12px;
+}
+.credit-badge span { color: #ffd700; font-weight: bold; }
+
+/* Pre-Flight Diagnostic Strip */
+.diag-strip {
+  display: flex;
+  justify-content: space-around;
+  background: rgba(3, 10, 18, 0.85);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9.5px;
+  color: #a0c4d8;
+}
+.diag-strip span { color: var(--dji-green); font-weight: bold; }
+
+/* 3-Step Navigation Tabs */
+.step-nav-tabs {
+  display: flex;
+  gap: 6px;
+  background: rgba(3, 8, 15, 0.8);
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 242, 254, 0.15);
+}
+
+.step-tab {
+  flex: 1;
+  text-align: center;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #6b8299;
+  padding: 7px 0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.step-tab.active {
+  background: var(--dji-cyan);
+  color: #030811;
+  font-weight: 900;
+  box-shadow: 0 0 12px rgba(0, 242, 254, 0.5);
+}
+
+.step-page {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+}
+.step-page.active {
+  display: flex;
+}
+
+.step-options-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.step-options-grid-5 {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.step-card-btn {
+  background: rgba(14, 25, 40, 0.9);
+  border: 1.5px solid rgba(0, 242, 254, 0.2);
+  border-radius: 10px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+.step-card-btn:hover {
+  border-color: var(--dji-cyan);
+  background: rgba(20, 38, 62, 0.95);
+  transform: translateY(-2px);
+}
+
+.step-card-btn.selected {
+  border-color: var(--dji-green);
+  background: rgba(0, 255, 136, 0.12);
+  box-shadow: 0 0 15px rgba(0, 255, 136, 0.35);
+}
+
+.step-card-icon {
+  font-size: 20px;
+}
+
+.step-card-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  font-weight: 900;
+  color: #fff;
+}
+
+.step-card-desc {
+  font-size: 9px;
+  color: #8da0b6;
+  line-height: 1.25;
+}
+
+.entrance-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid rgba(0, 242, 254, 0.2);
+  padding-top: 10px;
+}
+
+.btn-launch-flight {
+  background: linear-gradient(135deg, #00f2fe, #4facfe);
+  border: none;
+  color: #030811;
+  padding: 10px 24px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  font-weight: 900;
+  border-radius: 8px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  box-shadow: 0 0 20px rgba(0, 242, 254, 0.6);
+  transition: all 0.2s;
+}
+.btn-launch-flight:hover {
+  transform: scale(1.03);
+  box-shadow: 0 0 30px rgba(0, 242, 254, 0.9);
+}
+
+.btn-nav-step {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  padding: 10px 16px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-guide-link {
+  background: transparent;
+  border: none;
+  color: var(--dji-cyan);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* ============================================================
+   TOP TASKBAR (STREAMLINED & CLEAN)
+   ============================================================ */
+.top-nav-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 48px;
+  background: var(--dji-glass-bg);
+  border-bottom: 1px solid var(--dji-border);
+  backdrop-filter: blur(10px);
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 16px;
+}
+
+.nav-left, .nav-center, .nav-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dji-logo {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dji-logo span:first-child { color: var(--dji-cyan); }
+
+.badge-info {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(0, 242, 254, 0.12);
+  border: 1px solid rgba(0, 242, 254, 0.3);
+  color: var(--dji-cyan);
+}
+
+.cam-selector {
+  display: flex;
+  background: rgba(3, 8, 15, 0.85);
+  border: 1px solid rgba(0, 242, 254, 0.2);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.btn-nav {
+  background: transparent;
+  border: none;
+  color: #8da0b6;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-nav:hover, .btn-nav.active {
+  background: var(--dji-cyan);
+  color: #030811;
+  font-weight: 900;
+}
+.btn-nav.active-red {
+  background: var(--dji-red);
+  color: #fff;
+}
+
+.btn-action {
+  background: rgba(14, 24, 38, 0.9);
+  border: 1px solid var(--dji-border);
+  color: #fff;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-action:hover { background: var(--dji-cyan); color: #030811; }
+.btn-action.active { background: var(--dji-cyan); color: #030811; }
+.btn-action.active-red { background: var(--dji-red); color: #fff; }
+.btn-phone-qr {
+  background: linear-gradient(135deg, #10243d, #1e3a8a);
+  border-color: var(--dji-cyan);
+  color: var(--dji-cyan);
+}
+
+/* ============================================================
+   DJI HUD OVERLAY (Flight Telemetry)
+   ============================================================ */
+#dji-hud-layer {
+  position: absolute;
+  top: 48px;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 18px;
+}
+
+.interactive { pointer-events: auto; }
+
+.hud-upper-bar {
+  display: flex;
+  justify-content: space-between;
+}
+
+.hud-badge-group {
+  display: flex;
+  gap: 8px;
+}
+
+.hud-panel {
+  background: var(--dji-glass-bg);
+  border: 1px solid var(--dji-border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.status-armed { color: var(--dji-green); border-color: var(--dji-green); }
+.status-disarmed { color: var(--dji-amber); border-color: var(--dji-amber); }
+
+/* LiDAR Radar */
+#radar-wrapper {
+  position: absolute;
+  top: 60px;
+  right: 18px;
+  width: 170px;
+  height: 170px;
+  background: rgba(5, 12, 20, 0.85);
+  border: 1px solid var(--dji-border);
+  border-radius: 50%;
+  box-shadow: 0 0 20px rgba(0, 242, 254, 0.25);
+  overflow: hidden;
+}
+
+/* Center Reticle */
+#horizon-reticle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 140px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  opacity: 0.75;
+}
+
+.reticle-wing-left, .reticle-wing-right {
+  width: 40px;
+  height: 2px;
+  background: var(--dji-cyan);
+}
+.reticle-center {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--dji-cyan);
+  border-radius: 50%;
+}
+
+/* Gimbal Pitch Slider */
+#gimbal-scale-bar {
+  position: absolute;
+  right: 200px;
+  top: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: var(--dji-glass-bg);
+  border: 1px solid var(--dji-border);
+  border-radius: 6px;
+  padding: 6px 4px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9.5px;
+}
+#gimbal-scale-bar input[type=range] {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 16px;
+  height: 130px;
+  accent-color: var(--dji-cyan);
+}
+
+/* Lower Telemetry */
+.hud-lower-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.speed-gauge {
+  display: flex;
+  align-items: baseline;
+  background: var(--dji-glass-bg);
+  border: 1px solid var(--dji-border);
+  border-radius: 8px;
+  padding: 6px 14px;
+}
+
+.speed-number {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 32px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 0 10px rgba(0, 242, 254, 0.6);
+}
+
+.speed-unit {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  color: var(--dji-cyan);
+  margin-left: 6px;
+}
+
+.telemetry-readouts {
+  display: flex;
+  gap: 16px;
+  background: var(--dji-glass-bg);
+  border: 1px solid var(--dji-border);
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 13px;
+}
+.telem-val { color: var(--dji-cyan); font-weight: bold; }
+
+/* Banners & Popups */
+#stunt-banner {
+  position: absolute;
+  top: 100px;
+  left: 50%;
+  transform: translateX(-50%) scale(0.8);
+  background: linear-gradient(135deg, #ff0077, #7928ca);
+  color: #fff;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 16px;
+  font-weight: 900;
+  padding: 8px 24px;
+  border-radius: 20px;
+  box-shadow: 0 0 30px rgba(255, 0, 119, 0.8);
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  pointer-events: none;
+  z-index: 150;
+}
+#stunt-banner.show {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+#crash-banner {
+  display: none;
+  position: absolute;
+  top: 150px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(220, 38, 38, 0.95);
+  border: 2px solid #fff;
+  color: #fff;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 14px;
+  font-weight: 900;
+  padding: 10px 24px;
+  border-radius: 8px;
+  box-shadow: 0 0 40px rgba(220, 38, 38, 0.9);
+  z-index: 150;
+}
+
+/* Modals */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 12, 0.88);
+  backdrop-filter: blur(10px);
+  z-index: 250;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+.modal-overlay.active { display: flex; }
+
+.guide-card, .modal-card {
+  width: 100%;
+  max-width: 620px;
+  background: rgba(11, 20, 32, 0.98);
+  border: 1.5px solid var(--dji-cyan);
+  border-radius: 14px;
+  padding: 20px 24px;
+  box-shadow: 0 15px 50px rgba(0,0,0,0.9);
+}
+
+.guide-header, .modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(0, 242, 254, 0.2);
+  padding-bottom: 8px;
+}
+.guide-header h2, .modal-header h3 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--dji-cyan);
+  margin: 0;
+}
+.modal-close {
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.guide-body {
+  max-height: 60vh;
+  overflow-y: auto;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 12px;
+  color: #a0b4c8;
+  line-height: 1.45;
+}
+.guide-section h3 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 12px;
+  color: #fff;
+  margin: 0 0 4px;
+}
+
+/* Shutter flash */
+#shutter-flash {
+  position: fixed;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 300;
+  transition: opacity 0.15s ease-out;
+}
+#shutter-flash.active { opacity: 0.9; }
+
+#photo-thumbnail {
+  display: none;
+  position: fixed;
+  bottom: 80px;
+  left: 20px;
+  width: 140px;
+  height: 80px;
+  object-fit: cover;
+  border: 2px solid var(--dji-cyan);
+  border-radius: 6px;
+  z-index: 90;
+  box-shadow: 0 0 15px rgba(0, 242, 254, 0.6);
+}

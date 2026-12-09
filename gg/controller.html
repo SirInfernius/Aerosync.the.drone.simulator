@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>AeroSync — FPV Drone Remote</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='16' fill='%23030811'/%3E%3Ccircle cx='30' cy='30' r='16' fill='none' stroke='%2300f2fe' stroke-width='3'/%3E%3Ccircle cx='70' cy='30' r='16' fill='none' stroke='%2300f2fe' stroke-width='3'/%3E%3Ccircle cx='30' cy='70' r='16' fill='none' stroke='%2300f2fe' stroke-width='3'/%3E%3Ccircle cx='70' cy='70' r='16' fill='none' stroke='%2300f2fe' stroke-width='3'/%3E%3C/svg%3E">
+<script src="js/controls/RemoteSync.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030a11;color:#e9f8ff;font-family:Arial,Helvetica,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+body{touch-action:none}
+#app{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at center,#15344a 0,#071521 55%,#02070b 100%)}
+.remote{position:relative;width:100vw;height:100vh;overflow:hidden;background:#06121d}
+@media(min-width:800px){
+ .remote{width:98vw;height:94vh;border:1px solid #27556d;border-radius:28px;box-shadow:0 0 55px #000,0 0 35px #00bfff22}
+}
+.top{height:58px;display:flex;align-items:center;gap:10px;padding:7px 12px;background:linear-gradient(180deg,#0a1c2b,#06111a);border-bottom:1px solid #1b4258;position:relative;z-index:5}
+.brand{width:205px;font-weight:900;font-size:16px;color:#f3fbff;cursor:pointer}
+.brand small{display:block;font-size:8px;letter-spacing:1.2px;color:#54caff;margin-top:2px}
+.topstats{display:flex;gap:6px;flex:1;justify-content:center}
+.pill{height:36px;min-width:74px;padding:5px 9px;border:1px solid #1d506b;border-radius:10px;background:#071b2a;font-size:9px;display:flex;flex-direction:column;justify-content:center}
+.pill b{font-size:12px}.ok{color:#00e99a}.cyan{color:#35c8ff}.warn{color:#ffd166}
+.topbuttons{display:flex;gap:6px}
+.tiny{height:36px;padding:0 10px;border-radius:9px;border:1px solid #245873;background:#081c2c;color:#eaffff;font-weight:bold;font-size:11px}
+.tiny.armed{background:#00c982;color:#030811;border-color:#00ff88;box-shadow:0 0 10px #00ff8888}
+.layout{height:calc(100% - 58px);display:grid;grid-template-columns:92px minmax(300px,1fr) 210px;grid-template-rows:1fr 118px;gap:7px;padding:7px}
+.left{grid-row:1/3;display:flex;flex-direction:column;gap:7px}
+.nav{height:58px;border:1px solid #1e5774;border-radius:11px;background:#071a28;color:#e8f8ff;font-size:10px}
+.nav b{font-size:20px;display:block;margin-bottom:3px}.nav.active{border-color:#00c6ff;background:#082b40;box-shadow:0 0 14px #00bfff24}
+.camera{position:relative;min-width:0;overflow:hidden;border:1px solid #1b536f;border-radius:14px;background:#0b2636}
+#fpv{width:100%;height:100%;display:block;object-fit:cover}
+#phoneVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;z-index:1}
+.overlay{position:absolute;inset:0;pointer-events:none;z-index:2}
+.camlabel{position:absolute;left:10px;top:10px;padding:7px 10px;background:#061723dd;border:1px solid #255b77;border-radius:9px;font-size:11px}
+.recDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff365c;box-shadow:0 0 8px #ff365c;margin-right:5px}
+.tele{position:absolute;right:10px;top:10px;background:#061723dd;border:1px solid #24526b;border-radius:9px;padding:7px 10px;font-size:10px;line-height:1.65}
+.heading{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#061723cc;border:1px solid #24526b;border-radius:8px;padding:6px 25px;font-size:10px;white-space:nowrap}
+.crosshair{position:absolute;left:50%;top:50%;width:48px;height:48px;transform:translate(-50%,-50%);border:2px solid #00f1a0;border-radius:50%}
+.crosshair:before,.crosshair:after{content:"";position:absolute;background:#00f1a0}.crosshair:before{left:-13px;right:-13px;top:22px;height:2px}.crosshair:after{top:-13px;bottom:-13px;left:22px;width:2px}
+.bottomcam{position:absolute;bottom:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:end}
+.mini{width:145px;height:78px;background:#071724dd;border:1px solid #24546d;border-radius:10px;padding:6px;font-size:8px}
+.minimap{width:100%;height:55px;background:#123040;position:relative;overflow:hidden;border-radius:6px}
+.minimap:before{content:"";position:absolute;inset:0;background:linear-gradient(25deg,transparent 45%,#54a8bd 46% 48%,transparent 49%),linear-gradient(110deg,transparent 40%,#335e6e 41% 43%,transparent 44%);opacity:.7}
+.arrow{position:absolute;left:50%;top:50%;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:22px solid #00f0a0;transform:translate(-50%,-60%)}
+.cameraActions{display:flex;gap:5px;pointer-events:auto}
+.camBtn{height:38px;min-width:48px;border:1px solid #28617e;border-radius:9px;background:#071b2a;color:white;font-size:9px}.camBtn.on{background:#8c1430;border-color:#ff4868}.camBtn:active{transform:scale(.97)}
+.right{display:flex;flex-direction:column;gap:6px;min-width:0;overflow-y:auto}
+.panel{border:1px solid #1d506a;border-radius:10px;background:#071724ee;padding:7px}
+.paneltitle{font-size:9px;color:#78abc0;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.ctrl{height:34px;border:1px solid #20536e;border-radius:8px;background:#092238;color:#eafaff;font-size:9px}.ctrl.active{border-color:#00c6ff;background:#07415a}
+.switchrow{display:flex;align-items:center;justify-content:space-between;font-size:9px;padding:3px 0}
+.switch{width:34px;height:18px;border-radius:20px;background:#17394b;padding:2px;cursor:pointer}.switch i{display:block;width:14px;height:14px;border-radius:50%;background:#91aab6;transition:.15s}.switch.on{background:#00c982}.switch.on i{transform:translateX(16px);background:white}
+input[type=range]{width:100%;accent-color:#08baff;height:16px}
+.rangeRow{font-size:9px;margin:3px 0}.rangeRow span{float:right;color:#4ed2ff}
+.bottom{grid-column:2/4;display:grid;grid-template-columns:1fr 1fr 260px;gap:8px;align-items:center}
+.stickBox{height:110px;position:relative;display:flex;align-items:center;justify-content:center;background:#06131e;border:1px solid #19445b;border-radius:12px;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.stick{width:88px;height:88px;border-radius:50%;border:2px solid #176083;background:radial-gradient(circle,#0b547b 0,#071d2d 45%,#030b12 72%);position:relative;touch-action:none;box-shadow:inset 0 0 15px #000}
+.knob{width:34px;height:34px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #5edbff;background:#087eae;box-shadow:0 0 13px #00bfff66;pointer-events:none}
+.stickTitle{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:8px;color:#75a7ba}
+.actionGrid{height:110px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.action{border:1px solid #205976;background:#082238;border-radius:9px;color:#eafaff;font-size:8px}.action b{display:block;font-size:16px;margin-bottom:4px}.action:active{background:#075777}.danger{color:#ff6980}
+.toast{position:absolute;z-index:50;left:50%;top:65px;transform:translateX(-50%);padding:8px 14px;border:1px solid #2583aa;background:#061c2bed;border-radius:18px;font-size:10px;opacity:0;transition:.2s;pointer-events:none}.toast.show{opacity:1}
+#missionPanel{display:none;position:absolute;z-index:90;left:80px;right:180px;top:45px;bottom:100px;background:#061522f7;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #28677f;border-radius:14px;padding:12px 14px;overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,0.85)}
+.missionGrid{display:grid;grid-template-columns:repeat(auto-fill, minmax(170px, 1fr));gap:8px}
+.mission{padding:10px;border:1px solid #1e526b;border-radius:10px;background:#092238;font-size:9.5px;display:flex;flex-direction:column;justify-content:space-between}
+.mission button{margin-top:auto;width:100%;padding:6px;background:linear-gradient(135deg,#0879a5,#005b82);border:1px solid #1ba5dc;border-radius:6px;color:white;font-size:9px;font-weight:bold;cursor:pointer}
+.mission button:active{background:#00d9ff;color:#000}
+.ai-pill{background:#0a2a44;border:1px solid #206288;border-radius:12px;padding:3px 8px;font-size:8.5px;color:#9ad7f5;cursor:pointer;outline:none}
+.ai-pill:active{background:#00f2fe;color:#031320}
+.badge-hud{position:absolute;z-index:15;padding:3px 8px;border-radius:6px;font-size:8.5px;font-family:'Orbitron',sans-serif;letter-spacing:0.5px;display:none}
+@media(max-width:850px){
+ .brand{width:145px;font-size:13px}.topstats .pill:nth-child(4){display:none}
+ .layout{grid-template-columns:68px minmax(260px,1fr) 165px}
+ .nav{height:50px}.nav b{font-size:17px}.bottom{grid-template-columns:1fr 1fr 230px}.stick{width:75px;height:75px}
+ #missionPanel{left:8px;right:8px;top:42px;bottom:85px;padding:10px}
+}
+@media(max-height:620px){.top{height:50px}.layout{height:calc(100% - 50px)}.right .panel:nth-child(5){display:none}.stickBox,.actionGrid{height:94px}.stick{width:70px;height:70px}}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="remote">
+<header class="top">
+ <div class="brand" onclick="promptPairingPin()" title="Click to Change PIN / Reconnect">
+  AeroSync
+  <small>FPV PILOT: SHREYASH | ARJUN</small>
+ </div>
+ <div class="topstats">
+  <div class="pill" id="connPill"><span id="connLabel">LINK</span> <b id="connStatus">CONNECTING</b></div>
+  <div class="pill">BATTERY <b id="batteryTop">100%</b></div>
+  <div class="pill cyan">GPS <b id="satsTop">24 SAT</b></div>
+  <div class="pill">MODE <b id="modeTop">NORMAL</b></div>
+  <div class="pill ok" id="pinPill" onclick="promptPairingPin()" style="cursor:pointer;">PIN <b id="pinVal">------</b></div>
+ </div>
+ <div class="topbuttons">
+  <button class="tiny" id="arm">ARM</button>
+  <button class="tiny" id="fullscreen">⛶</button>
+ </div>
+</header>
+
+<div class="layout">
+<nav class="left">
+ <button class="nav active" id="cameraNav"><b>▣</b>CAMERA</button>
+ <button class="nav" id="mapNav"><b>⌖</b>MAP</button>
+ <button class="nav" id="missionNav"><b>◉</b>MISSION</button>
+ <button class="nav" id="rthNav"><b>⌂</b>RTH</button>
+ <button class="nav" id="stuntNav"><b>↻</b>STUNTS</button>
+ <button class="nav" id="connectNav"><b>⌁</b>LINK</button>
+</nav>
+
+<section class="camera">
+ <canvas id="fpv"></canvas>
+ <video id="phoneVideo" autoplay playsinline muted></video>
+ <div class="overlay">
+  <div class="camlabel"><span class="recDot" id="recIndicator" style="display:none;"></span><b>FPV</b> · 1080P · 60FPS</div>
+  <div id="aiStatusPill" class="badge-hud" style="top:32px; left:12px; background:rgba(0,242,254,0.18); border:1px solid #00f2fe; color:#00f2fe;">✈️ AUTOPILOT ROUTE</div>
+  <div id="rthStatusPill" class="badge-hud" style="top:32px; right:12px; background:rgba(0,255,136,0.18); border:1px solid #00ff88; color:#00ff88;">⏪ RETRACE RTH</div>
+  <div class="heading">N　 NE　 <b id="heading">000°</b>　 E　 SE　 S</div>
+  <div class="tele">ALT <b id="alt">0.0</b> m<br>SPD <b id="speed">0</b> km/h<br>DIST <b id="dist">0.0</b> m<br>RSSI <b id="rssi">-45</b> dBm</div>
+  <div class="crosshair"></div>
+  <div class="bottomcam">
+   <div class="mini"><div>TACTICAL RADAR ↖</div><div class="minimap"><i class="arrow" id="mapArrow"></i></div></div>
+   <div class="cameraActions">
+    <button class="camBtn" id="photo">📷 PHOTO</button>
+    <button class="camBtn" id="record">● REC</button>
+    <button class="camBtn" id="phoneCam">📱 LIVE CAM</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<aside class="right">
+ <div class="panel">
+  <div class="paneltitle">Camera View</div>
+  <div class="grid3" style="margin-bottom:4px;">
+   <button class="ctrl active" id="btn-v-chase" onclick="sendCamView('chase')">CHASE</button>
+   <button class="ctrl" id="btn-v-fpv" onclick="sendCamView('fpv')">FPV</button>
+   <button class="ctrl" id="btn-v-top" onclick="sendCamView('top')">TOP</button>
+  </div>
+  <div class="grid3">
+   <button class="ctrl" id="btn-v-right" onclick="sendCamView('right')">RIGHT</button>
+   <button class="ctrl" id="btn-v-front" onclick="sendCamView('front')">FRONT</button>
+   <button class="ctrl" id="btn-v-orbit" onclick="sendCamView('orbit')">ORBIT</button>
+  </div>
+ </div>
+
+ <div class="panel">
+  <div class="paneltitle">Flight Mode</div>
+  <div class="modes">
+   <button class="mode active" data-mode="normal">NORMAL</button>
+   <button class="mode" data-mode="sport">SPORT</button>
+   <button class="mode" data-mode="acro">ACRO</button>
+  </div>
+ </div>
+
+ <div class="panel">
+  <div class="paneltitle">Atmosphere & Time</div>
+  <div class="grid3" style="margin-bottom:4px;">
+   <button class="ctrl active" id="btn-w-day" onclick="sendWeather('day')">DAY</button>
+   <button class="ctrl" id="btn-w-sunset" onclick="sendWeather('sunset')">SUNSET</button>
+   <button class="ctrl" id="btn-w-night" onclick="sendWeather('night')">NIGHT</button>
+  </div>
+  <div class="grid2">
+   <button class="ctrl" id="btn-w-fog" onclick="sendWeather('fog')">FOG</button>
+   <button class="ctrl" id="btn-w-rain" onclick="sendWeather('rain')">RAIN</button>
+  </div>
+ </div>
+
+ <div class="panel">
+  <div class="paneltitle">Optics & Payload</div>
+  <button class="drone-btn" id="btnDroneEye" onclick="cycleDroneEye()" style="width:100%;margin-bottom:6px;background:#082238;color:#00ff88;border-color:#00ff88;font-weight:bold;font-size:9px;">📡 DRONE EYE (NORMAL)</button>
+  <div class="sliderRow"><span>ZOOM</span><input type="range" id="zoom" min="1" max="4" step="0.1" value="1"><b id="zoomText">1.0x</b></div>
+  <div class="grid2" style="margin-bottom:6px;"><button class="ctrl" id="zoomMinus">1x WIDE</button><button class="ctrl" id="zoomPlus">4x TELE</button></div>
+  <div class="sliderRow"><span>GIMBAL</span><input type="range" id="gimbal" min="-90" max="0" step="1" value="0"><b id="gimbalText">0°</b></div>
+  <div class="grid2"><button class="ctrl" id="gimbalUp">0° HORIZ</button><button class="ctrl" id="gimbalDown">-90° DOWN</button></div>
+ </div>
+
+ <div class="panel">
+  <div class="paneltitle">Airframe Switcher</div>
+  <div class="grid2" style="margin-bottom:6px;">
+   <button class="drone-btn active" data-drone="cinewhoop" onclick="sendDroneModel('cinewhoop')">🛸 CINE</button>
+   <button class="drone-btn" data-drone="racer" onclick="sendDroneModel('racer')">⚡ RACER</button>
+  </div>
+  <div class="grid2" style="margin-bottom:6px;">
+   <button class="drone-btn" data-drone="heavy" onclick="sendDroneModel('heavy')">📦 HEAVY</button>
+   <button class="drone-btn" data-drone="delivery" onclick="sendDroneModel('delivery')">🚁 CARGO</button>
+  </div>
+  <div class="toggleRow"><span>🛡️ Beginner Assist</span><div class="switch on" id="sw-assist" onclick="toggleAssistSwitch()"></div></div>
+  <div class="toggleRow"><span>💡 Nav Lights</span><div class="switch on" id="sw-led" onclick="toggleSwitch('LED')"></div></div>
+ </div>
+</aside>
+
+<section class="bottom">
+ <div class="stickBox" id="leftStick">
+  <div class="stick"><div class="knob"></div></div>
+  <div class="stickTitle" id="stickLeftTitle">THROTTLE ↑↓ · YAW ←→</div>
+ </div>
+ <div class="stickBox" id="rightStick">
+  <div class="stick"><div class="knob"></div></div>
+  <div class="stickTitle" id="stickRightTitle">PITCH ↑↓ · ROLL ←→</div>
+ </div>
+ <div class="actionGrid">
+  <button class="action" id="takeoff"><b>🛫</b>TAKEOFF</button>
+  <button class="action" id="land"><b>🛬</b>LAND</button>
+  <button class="action" id="hover"><b>⏹</b>HOVER</button>
+  <button class="action" id="rth"><b>⌂</b>RTH</button>
+  <button class="action danger" id="flip" style="background:linear-gradient(135deg,#1a0030,#3d006e);border-color:#cc00ff;color:#f8c8ff;"><b>↻</b>FLIP FWD</button>
+  <button class="action danger" id="flipBack" style="background:linear-gradient(135deg,#1a0030,#3d006e);border-color:#cc00ff;color:#f8c8ff;"><b>↺</b>FLIP BCK</button>
+  <button class="action danger" id="rollLeft" style="background:linear-gradient(135deg,#001a30,#006e3d);border-color:#00ccff;color:#c8f8ff;"><b>⟵</b>ROLL L</button>
+  <button class="action danger" id="rollRight" style="background:linear-gradient(135deg,#001a30,#006e3d);border-color:#00ccff;color:#c8f8ff;"><b>⟶</b>ROLL R</button>
+  <button class="action danger" id="emergencyBtn" style="background:linear-gradient(135deg,#300000,#6e0000);border-color:#ff3300;"><b>⛔</b>E-STOP</button>
+ </div>
+</section>
+</div>
+
+<!-- Autonomous Waypoint Missions & Smart Retrace Modal -->
+<div id="missionPanel">
+ <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid #1a4a66; padding-bottom:8px;">
+  <div>
+   <h3 style="margin:0; font-size:13px; color:#00f2fe; letter-spacing:1px; display:flex; align-items:center; gap:6px;">
+    <span>✈️</span> AUTONOMOUS FLIGHT MISSIONS &amp; WAYPOINTS
+   </h3>
+   <div style="font-size:8.5px; color:#6ab0d1; margin-top:2px;">Autonomous waypoint navigation &amp; Smart Retrace RTH</div>
+  </div>
+  <button class="tiny" onclick="$('#missionPanel').style.display='none'" style="border-radius:6px; padding:4px 8px; background:#0c2538; border:1px solid #28677f; color:#e0f2fe;">✕ CLOSE</button>
+ </div>
+
+ <!-- Smart Retrace RTH Control Box -->
+ <div style="background:linear-gradient(135deg, rgba(0,255,136,0.08), rgba(0,40,25,0.4)); border:1px solid #00ff8866; border-radius:10px; padding:9px 12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+  <div>
+   <div style="font-size:11px; font-weight:bold; color:#00ff88; display:flex; align-items:center; gap:5px;">
+    <span>⏪</span> SMART RETRACE RTH
+   </div>
+   <div style="font-size:8px; color:#8eeec1; margin-top:2px;">
+    Backtracks exact 3D flight trajectory points to avoid buildings and obstacles safely.
+   </div>
+  </div>
+  <button onclick="rth()" style="background:linear-gradient(135deg,#00552b,#00aa55); border:1px solid #00ff88; color:#fff; font-weight:bold; font-size:9.5px; padding:7px 12px; border-radius:7px; cursor:pointer; box-shadow:0 0 10px rgba(0,255,136,0.3); white-space:nowrap;">
+   ⏪ RETRACE HOME
+  </button>
+ </div>
+
+ <!-- Custom Waypoint Route Coordinator -->
+ <div style="background:#041525; border:1px solid #1c5275; border-radius:10px; padding:10px; margin-bottom:10px;">
+  <div style="font-size:10px; font-weight:bold; color:#00f2fe; margin-bottom:6px; display:flex; justify-content:space-between;">
+   <span>📐 CUSTOM WAYPOINT COORDINATOR</span>
+   <span style="color:#6ab0d1; font-size:8px;">TACTICAL 3D COORDINATES</span>
+  </div>
+  <div style="display:flex; gap:6px;">
+   <input type="text" id="aiMissionPromptInput" placeholder="e.g. High-speed slalom through skyscrapers at 45m AGL..." style="flex:1; background:#020d18; border:1px solid #256b96; border-radius:6px; color:#eafaff; padding:6px 10px; font-size:9.5px; outline:none; font-family:inherit;">
+   <button onclick="generateAiMissionFromPrompt()" style="background:linear-gradient(135deg,#00527c,#0088cc); border:1px solid #00f2fe; color:#fff; font-size:9px; padding:6px 10px; border-radius:6px; cursor:pointer; font-weight:bold; white-space:nowrap;">
+    ⚡ DISPATCH
+   </button>
+  </div>
+  <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:7px;">
+   <button class="ai-pill" onclick="fillAndGeneratePrompt('High speed slalom between skyscrapers')">⚡ Canyon Slalom</button>
+   <button class="ai-pill" onclick="fillAndGeneratePrompt('360 degree high orbit survey at 70m')">🔄 360° Orbit</button>
+   <button class="ai-pill" onclick="fillAndGeneratePrompt('Search and rescue expanding grid sweep')">🔍 SAR Sweep</button>
+   <button class="ai-pill" onclick="fillAndGeneratePrompt('Helical corkscrew tower inspection')">🏗️ Helical Corkscrew</button>
+  </div>
+ </div>
+
+ <!-- 5 Preset Mission Cards -->
+ <div style="font-size:9.5px; font-weight:bold; color:#95c5db; margin-bottom:6px; letter-spacing:0.5px;">
+  PRECONFIGURED AUTONOMOUS MISSIONS
+ </div>
+ <div class="missionGrid">
+  <div class="mission">
+   <b style="color:#00f2fe;">🌆 SKYLINE INSPECTION</b>
+   <div style="font-size:8px; color:#85b3cb; margin:3px 0 6px;">5-point rooftop surveillance & telemetry photo capture at 65m altitude.</div>
+   <button onclick="sendMission('skyline')">DISPATCH ROUTE</button>
+  </div>
+  <div class="mission">
+   <b style="color:#ffaa00;">⚡ CANYON SLALOM</b>
+   <div style="font-size:8px; color:#85b3cb; margin:3px 0 6px;">High-speed acrobatic slalom between skyscrapers with PID tracking.</div>
+   <button onclick="sendMission('slalom')">START SLALOM</button>
+  </div>
+  <div class="mission">
+   <b style="color:#cc66ff;">🔄 360° ORBIT TARGET</b>
+   <div style="font-size:8px; color:#85b3cb; margin:3px 0 6px;">Continuous 30m radius locked focal point orbit with gimbal center lock.</div>
+   <button onclick="sendMission('orbit')">LAUNCH ORBIT</button>
+  </div>
+  <div class="mission">
+   <b style="color:#00ff88;">🔍 SAR PERIMETER GRID</b>
+   <div style="font-size:8px; color:#85b3cb; margin:3px 0 6px;">Expanding grid search pattern for search & rescue reconnaissance.</div>
+   <button onclick="sendMission('sar')">SWEEP GRID</button>
+  </div>
+  <div class="mission">
+   <b style="color:#00d9ff;">🏗️ HELICAL TOWER SPIRAL</b>
+   <div style="font-size:8px; color:#85b3cb; margin:3px 0 6px;">Ascending corkscrew inspection from ground to 120m skyscraper spire.</div>
+   <button onclick="sendMission('helical')">SPIRAL ASCENT</button>
+  </div>
+  <div class="mission" style="border-color:#ff335555; background:#200710;">
+   <b style="color:#ff5577;">⛔ ABORT MISSION / E-STOP</b>
+   <div style="font-size:8px; color:#ff99aa; margin:3px 0 6px;">Instantly cancel autonomous flight and revert to manual pilot control.</div>
+   <button onclick="abortMission()" style="background:linear-gradient(135deg,#770022,#bb0033); border:1px solid #ff3355;">ABORT ROUTE</button>
+  </div>
+ </div>
+</div>
+
+<div class="toast" id="toast"></div>
+</div></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+
+// Flight State
+const S = {
+  throttle: 0.5,
+  pitch: 0.0,
+  roll: 0.0,
+  yaw: 0.0,
+  armed: false,
+  flightMode: 'normal',
+  droneEyeMode: 'normal',
+  weather: 'day',
+  cameraView: 'chase',
+  zoom: 1,
+  gimbal: 0,
+  recording: false,
+  alt: 0,
+  speed: 0,
+  dist: 0,
+  battery: 100,
+  heading: 0,
+  lights: true,
+  seq: 0
+};
+
+function toast(msg){
+  const x=$("#toast");
+  x.textContent=msg;
+  x.classList.add("show");
+  clearTimeout(window.toastTimer);
+  window.toastTimer=setTimeout(()=>x.classList.remove("show"),1400);
+}
+
+// Haptic Feedback API
+function vibrate(ms = 25) {
+  if (navigator && typeof navigator.vibrate === 'function') {
+    try { navigator.vibrate(ms); } catch (_) {}
+  }
+}
+
+// Telemetry Smoother (Eliminates Jitter/Fluctuation)
+let smoothAlt = 0, smoothSpeed = 0, smoothDist = 0, smoothBattery = 100;
+
+// =========================================================================
+// MULTI-TRANSPORT REMOTESYNC CLIENT (WEBSOCKET / WEBRTC / HTTP / PIN)
+// =========================================================================
+const sync = new RemoteSync({
+  role: 'remote',
+  onStatusChange: (statusText, isConnected) => {
+    const el = $("#connStatus");
+    const pill = $("#connPill");
+    if (el) el.textContent = isConnected ? statusText.toUpperCase() : 'RECONNECTING';
+    if (pill) pill.className = isConnected ? 'pill ok' : 'pill warn';
+  },
+  onTransportChange: (transport) => {
+    const el = $("#connStatus");
+    if (el) el.textContent = transport.toUpperCase();
+    toast(`Connected via ${transport.toUpperCase()}`);
+    vibrate(30);
+  },
+  onPinUpdate: (pin) => {
+    if (!sync.pin) {
+      sync.pin = pin;
+      const pinEl = $("#pinVal");
+      if (pinEl) pinEl.textContent = pin;
+    }
+  },
+  onTelemetryReceived: (st) => {
+    if (!st) return;
+    const rawAlt = Number.isFinite(st.altitude) ? st.altitude : 0;
+    const rawSpeed = Number.isFinite(st.speedKmh) ? st.speedKmh : 0;
+    const rawDist = Number.isFinite(st.distance) ? st.distance : 0;
+    const rawBat = Number.isFinite(st.battery) ? st.battery : 100;
+
+    // Apply exponential smoothing filter (0.3 factor)
+    smoothAlt += (rawAlt - smoothAlt) * 0.35;
+    smoothSpeed += (rawSpeed - smoothSpeed) * 0.35;
+    smoothDist += (rawDist - smoothDist) * 0.35;
+    smoothBattery += (rawBat - smoothBattery) * 0.2;
+
+    S.alt = smoothAlt;
+    S.speed = smoothSpeed;
+    S.dist = smoothDist;
+    S.battery = smoothBattery;
+    S.armed = !!st.armed;
+
+    $("#alt").textContent = S.alt.toFixed(1);
+    $("#speed").textContent = Math.round(S.speed);
+    $("#dist").textContent = S.dist.toFixed(1);
+    $("#batteryTop").textContent = Math.round(S.battery) + "%";
+
+    // AI Mission and Smart Retrace RTH UI indicators
+    const aiPill = $("#aiStatusPill");
+    if (aiPill) {
+      if (st.aiMissionActive) {
+        aiPill.style.display = 'block';
+        aiPill.textContent = `✈️ ${st.aiMissionName ? st.aiMissionName.toUpperCase() : 'AI TASK / ROUTE'} (WP ${st.aiWpIndex || 1}/${st.aiWpTotal || 5})`;
+      } else {
+        aiPill.style.display = 'none';
+      }
+    }
+
+    S.isRth = !!(st.isRth || (st.rthState && st.rthState !== 'idle'));
+    const rthPill = $("#rthStatusPill");
+    if (rthPill) {
+      if (S.isRth) {
+        rthPill.style.display = 'block';
+        if (st.rthState === 'climb') {
+          rthPill.textContent = `🏠 RTH: CLIMBING (${(st.altitude || 0).toFixed(0)}m)`;
+        } else if (st.rthState === 'cruise') {
+          rthPill.textContent = `🏠 RTH: CRUISING HOME (${(st.distance || 0).toFixed(0)}m)`;
+        } else if (st.rthState === 'hover_brake') {
+          rthPill.textContent = `🏠 RTH: HOVER OVER HOME`;
+        } else if (st.rthState === 'descend') {
+          rthPill.textContent = `🏠 RTH: TOUCHDOWN DESCENT`;
+        } else if (st.rthState === 'retrace') {
+          rthPill.textContent = `⏪ RETRACING PATH (${st.retraceLeft || 0} PTS)`;
+        } else {
+          rthPill.textContent = `🏠 RTH: ${st.rthState ? st.rthState.toUpperCase() : 'ACTIVE'}`;
+        }
+      } else {
+        rthPill.style.display = 'none';
+      }
+    }
+
+    if (st.flightMode) {
+      const modeKey = st.flightMode === 'manual' ? 'acro' : st.flightMode;
+      S.flightMode = modeKey;
+      $$(".mode").forEach(x => x.classList.toggle("active", x.dataset.mode === modeKey));
+      $("#modeTop").textContent = (st.flightMode === 'manual' ? 'MANUAL' : st.flightMode).toUpperCase();
+    }
+
+    if (st.cameraView && st.cameraView !== S.cameraView) {
+      S.cameraView = st.cameraView;
+      ['chase', 'fpv', 'top', 'right', 'front', 'orbit'].forEach(v => {
+        const el = $(`#btn-v-${v}`);
+        if (el) el.classList.toggle('active', v === st.cameraView);
+      });
+    }
+
+    if (st.weather && st.weather !== S.weather) {
+      S.weather = st.weather;
+      ['day', 'sunset', 'night', 'fog', 'rain'].forEach(w => {
+        const el = $(`#btn-w-${w}`);
+        if (el) el.classList.toggle('active', w === st.weather);
+      });
+    }
+
+    if (st.droneEyeMode && st.droneEyeMode !== S.droneEyeMode) {
+      S.droneEyeMode = st.droneEyeMode;
+      const btn = $("#btnDroneEye");
+      if (btn) btn.textContent = `📡 DRONE EYE (${S.droneEyeMode.toUpperCase()})`;
+    }
+
+    if (st.droneModel && st.droneModel !== S.droneModel) {
+      S.droneModel = st.droneModel;
+      $$('.drone-btn').forEach(b => b.classList.toggle('active', b.dataset.drone === st.droneModel));
+    }
+
+    if (typeof st.beginnerAssist === 'boolean') {
+      const sw = $('#sw-assist');
+      if (sw) sw.classList.toggle('on', st.beginnerAssist);
+    }
+
+    const armBtn = $("#arm");
+    if (armBtn) {
+      armBtn.textContent = S.armed ? "DISARM" : "ARM";
+      armBtn.classList.toggle("armed", S.armed);
+    }
+  }
+});
+
+const urlPin = new URLSearchParams(window.location.search).get('pin');
+if (urlPin) {
+  sync.pin = urlPin.trim();
+  const pinEl = $("#pinVal");
+  if (pinEl) pinEl.textContent = sync.pin;
+} else if (sync.pin) {
+  const pinEl = $("#pinVal");
+  if (pinEl) pinEl.textContent = sync.pin;
+}
+
+function promptPairingPin() {
+  vibrate(20);
+  const pin = prompt('Enter 6-Digit Simulator Session PIN:', sync.pin || '');
+  if (pin && pin.trim().length >= 4) {
+    sync.pin = pin.trim();
+    const url = new URL(window.location.href);
+    url.searchParams.set('pin', sync.pin);
+    window.history.replaceState({}, '', url.toString());
+    const pinEl = $("#pinVal");
+    if (pinEl) pinEl.textContent = sync.pin;
+    sync.sendMessage({ type: 'hello', role: 'remote', pin: sync.pin });
+    sync.sendMessage({ type: 'join', pin: sync.pin });
+    toast(`Pairing with PIN ${sync.pin}`);
+  }
+}
+
+let lastSendTime = 0;
+function sendControlState(action = '', payload = null, force = false) {
+  const now = performance.now();
+  if (!force && !action && (now - lastSendTime < 16)) return;
+  lastSendTime = now;
+  S.seq++;
+  sync.sendInput({
+    throttle: S.throttle,
+    pitch: S.pitch,
+    roll: S.roll,
+    yaw: S.yaw,
+    armed: S.armed,
+    action: action,
+    payload: payload,
+    seq: S.seq
+  });
+}
+
+function sendCmd(cmd, payload = null) {
+  sync.sendCommand(cmd, payload);
+  sendControlState('', null, true);
+}
+
+// Flight actions with Tactile Haptic Vibration
+function arm() {
+  vibrate(50);
+  S.armed = !S.armed;
+  sendCmd(S.armed ? 'arm' : 'disarm');
+  const btn = $("#arm");
+  btn.textContent = S.armed ? "DISARM" : "ARM";
+  btn.classList.toggle("armed", S.armed);
+  toast(S.armed ? "⚡ Motors Armed" : "⛔ Motors Disarmed");
+}
+
+function takeoff() {
+  vibrate(60);
+  sendCmd('takeoff');
+  S.armed = true;
+  $("#arm").textContent = "DISARM";
+  $("#arm").classList.add("armed");
+  toast("🚀 Auto Takeoff Initiated");
+}
+
+function land() {
+  vibrate(40);
+  sendCmd('land');
+  toast("🛬 Landing Sequence Active");
+}
+
+function hover() {
+  vibrate(25);
+  S.pitch = 0; S.roll = 0; S.yaw = 0; S.throttle = 0.5;
+  sendCmd('hover');
+  sendControlState('', null, true);
+  toast("◉ Position Hold Hover");
+}
+
+function rth() {
+  vibrate([30, 40, 30]);
+  if (S.isRth) {
+    sendCmd('cancel_rth');
+    toast("✕ RTH Cancelled — Manual Pilot");
+  } else {
+    sendCmd('rth');
+    toast("🏠 Return to Home (RTH) Active");
+  }
+}
+
+function flip() {
+  vibrate([40, 60, 40]);
+  sendCmd('stunt', { axis: 'pitch', dir: 1 });
+  toast("↻ FLIP FORWARD — 360° Acro!");
+}
+
+function flipBack() {
+  vibrate([40, 60, 40]);
+  sendCmd('stunt', { axis: 'pitch', dir: -1 });
+  toast("↺ FLIP BACKWARD — 360° Acro!");
+}
+
+function rollLeft() {
+  vibrate([40, 80, 40]);
+  sendCmd('stunt', { axis: 'roll', dir: -1 });
+  toast("⟵ BARREL ROLL LEFT — 360°!");
+}
+
+function rollRight() {
+  vibrate([40, 80, 40]);
+  sendCmd('stunt', { axis: 'roll', dir: 1 });
+  toast("⟶ BARREL ROLL RIGHT — 360°!");
+}
+
+function emergency() {
+  vibrate([80, 50, 80]);
+  S.armed = false;
+  sendCmd('emergency');
+  $("#arm").textContent = "ARM";
+  $("#arm").classList.remove("armed");
+  toast("⛔ EMERGENCY MOTOR CUTOFF");
+}
+
+function sendMission(type) {
+  vibrate(30);
+  sendCmd('ai_mission', type);
+  $("#missionPanel").style.display = "none";
+  toast(`✈️ Waypoint Route [${type.toUpperCase()}] Dispatched!`);
+}
+
+function fillAndGeneratePrompt(text) {
+  const inp = $("#aiMissionPromptInput");
+  if (inp) inp.value = text;
+  generateAiMissionFromPrompt();
+}
+
+function generateAiMissionFromPrompt() {
+  const inp = $("#aiMissionPromptInput");
+  const promptText = inp ? inp.value.trim() : '';
+  if (!promptText) {
+    toast("Please enter a mission prompt");
+    return;
+  }
+  vibrate(40);
+  
+  let mission = {
+    id: 'ai_custom_' + Date.now(),
+    name: 'AI: ' + promptText.slice(0, 18),
+    desc: promptText,
+    speed: 35,
+    waypoints: []
+  };
+
+  const lower = promptText.toLowerCase();
+  const radius = lower.includes('wide') ? 70 : (lower.includes('close') ? 25 : 45);
+  const alt = lower.includes('low') ? 25 : (lower.includes('high') ? 85 : 55);
+
+  if (lower.includes('orbit') || lower.includes('circle')) {
+    mission.name = 'AI: POI Orbit';
+    for (let i = 0; i <= 12; i++) {
+      const angle = (i / 12) * Math.PI * 2;
+      mission.waypoints.push({
+        x: Math.cos(angle) * radius,
+        y: alt + Math.sin(i * 0.5) * 5,
+        z: Math.sin(angle) * radius,
+        speed: 25,
+        action: i % 3 === 0 ? 'photo' : 'none'
+      });
+    }
+  } else if (lower.includes('slalom') || lower.includes('speed') || lower.includes('fast')) {
+    mission.name = 'AI: Canyon Slalom';
+    mission.speed = 50;
+    for (let i = 0; i < 6; i++) {
+      mission.waypoints.push({
+        x: (i % 2 === 0 ? 30 : -30),
+        y: 35 + i * 4,
+        z: (i + 1) * 35,
+        speed: 48,
+        action: 'none'
+      });
+    }
+  } else if (lower.includes('sar') || lower.includes('search') || lower.includes('grid')) {
+    mission.name = 'AI: SAR Grid Sweep';
+    const s = 40;
+    mission.waypoints = [
+      { x: -s, y: alt, z: -s, speed: 28, action: 'photo' },
+      { x:  s, y: alt, z: -s, speed: 28, action: 'none' },
+      { x:  s, y: alt, z:   0, speed: 28, action: 'photo' },
+      { x: -s, y: alt, z:   0, speed: 28, action: 'none' },
+      { x: -s, y: alt, z:  s, speed: 28, action: 'photo' },
+      { x:  s, y: alt, z:  s, speed: 28, action: 'photo' }
+    ];
+  } else if (lower.includes('helical') || lower.includes('spiral') || lower.includes('tower')) {
+    mission.name = 'AI: Helical Tower';
+    for (let i = 0; i <= 14; i++) {
+      const angle = (i / 7) * Math.PI * 2;
+      const r = 35 - (i * 1.2);
+      mission.waypoints.push({
+        x: Math.cos(angle) * Math.max(12, r),
+        y: 20 + i * 7,
+        z: Math.sin(angle) * Math.max(12, r),
+        speed: 22,
+        action: i % 4 === 0 ? 'photo' : 'none'
+      });
+    }
+  } else {
+    for (let i = 0; i < 6; i++) {
+      const angle = (i / 6) * Math.PI * 2;
+      mission.waypoints.push({
+        x: Math.sin(angle) * 45,
+        y: alt + (i % 2 === 0 ? 10 : -10),
+        z: Math.cos(angle) * 45,
+        speed: 30,
+        action: i % 2 === 0 ? 'photo' : 'none'
+      });
+    }
+  }
+
+  sendCmd('ai_mission', mission);
+  $("#missionPanel").style.display = "none";
+  toast(`✨ AI Route Dispatched: ${mission.name}`);
+}
+
+function abortMission() {
+  vibrate([50, 50]);
+  sendCmd('ai_mission', 'cancel');
+  $("#missionPanel").style.display = "none";
+  toast("⛔ AI Mission Aborted — Manual Control Active");
+}
+
+function sendFlightMode(m) {
+  vibrate(20);
+  const targetMode = m === 'acro' ? 'manual' : m;
+  S.flightMode = m;
+  $$(".mode").forEach(x => x.classList.toggle("active", x.dataset.mode === m));
+  $("#modeTop").textContent = (m === 'acro' ? 'MANUAL' : m).toUpperCase();
+  sendCmd('flightMode', targetMode);
+  toast(`Flight Mode: ${(m === 'acro' ? 'MANUAL' : m).toUpperCase()}`);
+}
+
+function sendWeather(preset) {
+  vibrate(20);
+  S.weather = preset;
+  ['day', 'sunset', 'night', 'fog', 'rain'].forEach(w => {
+    const el = $(`#btn-w-${w}`);
+    if (el) el.classList.toggle('active', w === preset);
+  });
+  sendCmd('weather', preset);
+  toast(`Atmosphere: ${preset.toUpperCase()}`);
+}
+
+function sendCamView(view) {
+  vibrate(20);
+  S.cameraView = view;
+  ['chase', 'fpv', 'top', 'right', 'front', 'orbit'].forEach(v => {
+    const el = $(`#btn-v-${v}`);
+    if (el) el.classList.toggle('active', v === view);
+  });
+  sendCmd('camera', view);
+  toast(`Camera: ${view.toUpperCase()}`);
+}
+
+const eyeModes = ['normal', 'thermal', 'night', 'ai'];
+let eyeIdx = 0;
+function cycleDroneEye() {
+  vibrate(25);
+  eyeIdx = (eyeIdx + 1) % eyeModes.length;
+  S.droneEyeMode = eyeModes[eyeIdx];
+  const btn = $("#btnDroneEye");
+  if (btn) btn.textContent = `📡 DRONE EYE (${S.droneEyeMode.toUpperCase()})`;
+  sendCmd('droneEye', S.droneEyeMode);
+  toast(`Vision: ${S.droneEyeMode.toUpperCase()}`);
+}
+
+function sendDroneModel(key) {
+  vibrate(25);
+  S.droneModel = key;
+  $$('.drone-btn').forEach(b => b.classList.toggle('active', b.dataset.drone === key));
+  sendCmd('droneModel', key);
+  toast(`🛸 DRONE: ${key.toUpperCase()}`);
+}
+
+function toggleAssistSwitch() {
+  vibrate(20);
+  const sw = $('#sw-assist');
+  const on = !sw.classList.contains('on');
+  sw.classList.toggle('on', on);
+  sendCmd('assist', on);
+  toast(`🛡️ ASSIST: ${on ? 'ON' : 'OFF'}`);
+}
+
+function toggleSwitch(name) {
+  vibrate(20);
+  if (name === 'LED') {
+    S.lights = !S.lights;
+    $("#sw-led").classList.toggle('on', S.lights);
+    sendCmd('lights');
+    toast(`Navigation Lights: ${S.lights ? 'ON' : 'OFF'}`);
+  } else {
+    toast(`${name} Toggled`);
+  }
+}
+
+// Bind Button Clicks
+$("#arm").onclick = arm;
+$("#takeoff").onclick = takeoff;
+$("#land").onclick = land;
+$("#hover").onclick = hover;
+$("#rth").onclick = rth;
+$("#rthNav").onclick = rth;
+$("#flip").onclick = flip;
+$("#flipBack").onclick = flipBack;
+$("#rollLeft").onclick = rollLeft;
+$("#rollRight").onclick = rollRight;
+$("#emergencyBtn").onclick = emergency;
+$("#stuntNav").onclick = () => {
+  flip();
+  toast("🔥 STUNT NAV — Quick Flip Forward!");
+};
+$("#fullscreen").onclick = () => document.documentElement.requestFullscreen?.();
+$("#photo").onclick = () => { sendCmd('photo'); toast("📷 Photo Captured"); };
+$("#record").onclick = () => {
+  S.recording = !S.recording;
+  $("#record").classList.toggle("on", S.recording);
+  $("#recIndicator").style.display = S.recording ? "inline-block" : "none";
+  sendCmd('record');
+  toast(S.recording ? "● Recording Started" : "■ Recording Saved");
+};
+
+// Gimbal & Zoom
+$("#zoom").oninput = e => {
+  S.zoom = +e.target.value;
+  $("#zoomText").textContent = S.zoom.toFixed(1) + "x";
+  sendCmd('zoom', S.zoom);
+};
+$("#zoomPlus").onclick = () => { $("#zoom").value = Math.min(4, S.zoom + 0.5); $("#zoom").dispatchEvent(new Event("input")); };
+$("#zoomMinus").onclick = () => { $("#zoom").value = Math.max(1, S.zoom - 0.5); $("#zoom").dispatchEvent(new Event("input")); };
+
+$("#gimbal").oninput = e => {
+  S.gimbal = +e.target.value;
+  $("#gimbalText").textContent = S.gimbal + "°";
+  sendCmd('gimbal', S.gimbal);
+};
+$("#gimbalUp").onclick = () => { $("#gimbal").value = 0; $("#gimbal").dispatchEvent(new Event("input")); };
+$("#gimbalDown").onclick = () => { $("#gimbal").value = -90; $("#gimbal").dispatchEvent(new Event("input")); };
+
+$$(".mode").forEach(x => x.onclick = () => sendFlightMode(x.dataset.mode));
+$("#connectNav").onclick = promptPairingPin;
+$("#cameraNav").onclick = () => { $("#missionPanel").style.display = "none"; sendCamView('fpv'); toast("📹 FPV Cockpit View"); };
+$("#mapNav").onclick = () => { sendCmd('map2d'); sendCamView('top'); toast("🛰️ 2D Tactical Net Map / Top Nadir"); };
+$("#missionNav").onclick = () => {
+  const p = $("#missionPanel");
+  p.style.display = p.style.display === "block" ? "none" : "block";
+};
+
+$("#phoneCam").onclick = async () => {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+    $("#phoneVideo").srcObject = stream;
+    $("#phoneVideo").style.display = "block";
+    toast("📱 Phone Camera Live");
+  } catch (e) {
+    toast("Camera permission required");
+  }
+};
+
+// =========================================================================
+// DUAL VIBRATIONAL CNC GAME JOYSTICKS (50Hz JITTER-FREE STREAM)
+// =========================================================================
+let leftStickActive = false;
+let rightStickActive = false;
+
+function bindJoystick(el, isLeft) {
+  const knob = el.querySelector(".knob");
+  const stickEl = el.querySelector(".stick") || el;
+  let active = false;
+  let touchIdentifier = null;
+  let pointerIdentifier = null;
+  let rectCache = null;
+  let lastSend = 0;
+
+  const shape = (v, expo = 0.28) => {
+    const sign = Math.sign(v);
+    const a = Math.min(1, Math.abs(v));
+    return sign * ((1 - expo) * a + expo * a * a * a);
+  };
+
+  function updateCoord(clientX, clientY) {
+    const r = rectCache || (rectCache = stickEl.getBoundingClientRect());
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    const maxR = Math.max(16, Math.min(r.width, r.height) * 0.42);
+
+    let dx = clientX - cx;
+    let dy = clientY - cy;
+    const d = Math.hypot(dx, dy);
+    if (d > maxR) {
+      dx = (dx / d) * maxR;
+      dy = (dy / d) * maxR;
+    }
+
+    const x = shape(dx / maxR);
+    const y = shape(dy / maxR);
+    knob.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px))`;
+
+    if (isLeft) {
+      leftStickActive = true;
+      S.yaw = x;
+      S.throttle = Math.max(0, Math.min(1, 0.5 - y * 0.5));
+      const elTitle = document.getElementById("stickLeftTitle");
+      if (elTitle) elTitle.textContent = `THR: ${Math.round(S.throttle * 100)}% | YAW: ${(S.yaw * 100).toFixed(0)}%`;
+    } else {
+      rightStickActive = true;
+      S.roll = x;
+      S.pitch = -y;
+      const elTitle = document.getElementById("stickRightTitle");
+      if (elTitle) elTitle.textContent = `PIT: ${(S.pitch * 100).toFixed(0)}% | ROLL: ${(S.roll * 100).toFixed(0)}%`;
+    }
+
+    // Safety Stick Override: Moving sticks automatically cancels Return-to-Home
+    if (S.isRth && (Math.abs(S.pitch) > 0.20 || Math.abs(S.roll) > 0.20 || Math.abs(S.yaw) > 0.30 || Math.abs(S.throttle - 0.5) > 0.22)) {
+      S.isRth = false;
+      sendCmd('cancel_rth');
+      toast("Stick Override — Manual Flight");
+    }
+
+    const now = performance.now();
+    if (now - lastSend > 12) {
+      lastSend = now;
+      sendControlState();
+    }
+  }
+
+  function resetStick() {
+    active = false;
+    touchIdentifier = null;
+    pointerIdentifier = null;
+    rectCache = null;
+    knob.style.transform = "translate(-50%, -50%)";
+
+    if (isLeft) {
+      leftStickActive = false;
+      S.yaw = 0;
+      S.throttle = 0.5;
+      const elTitle = document.getElementById("stickLeftTitle");
+      if (elTitle) elTitle.textContent = "THROTTLE ↑↓ · YAW ←→";
+    } else {
+      rightStickActive = false;
+      S.pitch = 0;
+      S.roll = 0;
+      const elTitle = document.getElementById("stickRightTitle");
+      if (elTitle) elTitle.textContent = "PITCH ↑↓ · ROLL ←→";
+    }
+    sendControlState('', null, true);
+  }
+
+  // Mobile Touch Events (Uninterrupted Multi-Touch for iOS Safari & Android Chrome)
+  el.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    if (e.changedTouches && e.changedTouches.length > 0) {
+      const touch = e.changedTouches[0];
+      active = true;
+      touchIdentifier = touch.identifier;
+      rectCache = stickEl.getBoundingClientRect();
+      updateCoord(touch.clientX, touch.clientY);
+    }
+  }, { passive: false });
+
+  window.addEventListener('touchmove', (e) => {
+    if (!active || touchIdentifier === null) return;
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      const t = e.changedTouches[i];
+      if (t.identifier === touchIdentifier) {
+        e.preventDefault();
+        updateCoord(t.clientX, t.clientY);
+        break;
+      }
+    }
+  }, { passive: false });
+
+  window.addEventListener('touchend', (e) => {
+    if (!active || touchIdentifier === null) return;
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      if (e.changedTouches[i].identifier === touchIdentifier) {
+        e.preventDefault();
+        resetStick();
+        break;
+      }
+    }
+  }, { passive: false });
+
+  window.addEventListener('touchcancel', (e) => {
+    if (!active || touchIdentifier === null) return;
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      if (e.changedTouches[i].identifier === touchIdentifier) {
+        resetStick();
+        break;
+      }
+    }
+  }, { passive: false });
+
+  // Desktop Pointer Events (Mouse Drag & Stylus)
+  el.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') return;
+    e.preventDefault();
+    active = true;
+    pointerIdentifier = e.pointerId;
+    rectCache = stickEl.getBoundingClientRect();
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    updateCoord(e.clientX, e.clientY);
+  }, { passive: false });
+
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    if (active && e.pointerId === pointerIdentifier) {
+      updateCoord(e.clientX, e.clientY);
+    }
+  }, { passive: false });
+
+  window.addEventListener('pointerup', (e) => {
+    if (e.pointerType === 'touch') return;
+    if (active && e.pointerId === pointerIdentifier) {
+      try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+      resetStick();
+    }
+  }, { passive: false });
+
+  window.addEventListener('pointercancel', (e) => {
+    if (e.pointerType === 'touch') return;
+    if (active && e.pointerId === pointerIdentifier) {
+      resetStick();
+    }
+  });
+}
+
+bindJoystick($("#leftStick"), true);
+bindJoystick($("#rightStick"), false);
+
+// Continuous 40Hz streaming keeps PC simulator in constant lock with phone remote
+setInterval(() => {
+  if (sync.isConnected) {
+    sendControlState('', null, true);
+  }
+}, 25);
+
+// =========================================================================
+// CANVAS FPV TERRAIN & GYRO HORIZON RENDERER
+// =========================================================================
+const c = $("#fpv"), ctx = c.getContext("2d");
+let time = 0;
+function resize(){
+  c.width = c.clientWidth * (window.devicePixelRatio || 1);
+  c.height = c.clientHeight * (window.devicePixelRatio || 1);
+  ctx.setTransform(window.devicePixelRatio || 1, 0, 0, window.devicePixelRatio || 1, 0, 0);
+}
+window.addEventListener("resize", resize);
+resize();
+
+function draw() {
+  time += 0.015;
+  const w = c.clientWidth, h = c.clientHeight;
+
+  // Sky to ground gradient
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  if (S.weather === 'night') {
+    g.addColorStop(0, "#020712"); g.addColorStop(0.55, "#0b1c2b"); g.addColorStop(1, "#030810");
+  } else if (S.weather === 'sunset') {
+    g.addColorStop(0, "#5b2149"); g.addColorStop(0.55, "#d97706"); g.addColorStop(1, "#1e1b4b");
+  } else {
+    g.addColorStop(0, "#38bdf8"); g.addColorStop(0.55, "#bae6fd"); g.addColorStop(0.56, "#334155"); g.addColorStop(1, "#0f172a");
+  }
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+
+  // Distant Skyline
+  ctx.fillStyle = S.weather === 'night' ? "#0f2338" : "#1e3a55";
+  for (let i = 0; i < 28; i++) {
+    const bw = 16 + (i % 6) * 10;
+    const bh = 45 + (i * 37) % 120;
+    const x = (i / 28) * w - bw / 2;
+    ctx.fillRect(x, h * 0.56 - bh, bw, bh);
+    // Glowing windows
+    ctx.fillStyle = "#38bdf844";
+    for (let yy = h * 0.56 - bh + 6; yy < h * 0.56 - 6; yy += 12) {
+      ctx.fillRect(x + 3, yy, 3, 4);
+    }
+    ctx.fillStyle = S.weather === 'night' ? "#0f2338" : "#1e3a55";
+  }
+
+  // Artificial Horizon line with gimbal pitch offset
+  const horizonY = h * 0.5 - (S.gimbal * 1.2);
+  ctx.strokeStyle = "#00ff8877";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(w * 0.25, horizonY);
+  ctx.lineTo(w * 0.75, horizonY);
+  ctx.stroke();
+
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>

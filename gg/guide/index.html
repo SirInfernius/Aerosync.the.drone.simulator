@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AeroSync Pro — Official Pilot Flight Manual & Handbook</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='16' fill='%23030811'/%3E%3Ccircle cx='30' cy='30' r='16' fill='none' stroke='%2300f2fe' stroke-width='3'/%3E%3Ccircle cx='70' cy='30' r='16' fill='none' stroke='%2300f2fe' stroke-width='3'/%3E%3Ccircle cx='30' cy='70' r='16' fill='none' stroke='%2300f2fe' stroke-width='3'/%3E%3Ccircle cx='70' cy='70' r='16' fill='none' stroke='%2300f2fe' stroke-width='3'/%3E%3Cline x1='30' y1='30' x2='70' y2='30' stroke='%2300f2fe' stroke-width='2.5'/%3E%3Cline x1='30' y1='70' x2='70' y2='70' stroke='%2300f2fe' stroke-width='2.5'/%3E%3Cline x1='30' y1='30' x2='30' y2='70' stroke='%2300f2fe' stroke-width='2.5'/%3E%3Cline x1='70' y1='30' x2='70' y2='70' stroke='%2300f2fe' stroke-width='2.5'/%3E%3Ccircle cx='50' cy='50' r='8' fill='%2300f2fe'/%3E%3Ccircle cx='30' cy='30' r='4' fill='%2300ff88'/%3E%3Ccircle cx='70' cy='30' r='4' fill='%2300ff88'/%3E%3Ccircle cx='30' cy='70' r='4' fill='%23ff0044'/%3E%3Ccircle cx='70' cy='70' r='4' fill='%23ff0044'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jura:wght@400;600;700;800&family=Orbitron:wght@400;600;700;800;900&family=Share+Tech+Mono&display=swap">
+  <style>
+    :root {
+      --cyan: #00f2fe;
+      --teal: #4facfe;
+      --green: #00ff88;
+      --red: #ff334b;
+      --amber: #ffaa00;
+      --gold: #ffd700;
+      --bg: #030811;
+      --card: rgba(10, 20, 36, 0.94);
+      --border: rgba(0, 242, 254, 0.28);
+      --glow: 0 0 25px rgba(0, 242, 254, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: #c8dae8;
+      font-family: 'Jura', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(rgba(0,242,254,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,242,254,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(0, 242, 254, 0.2);
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 18px;
+      background: rgba(0, 242, 254, 0.12);
+      border: 1px solid var(--cyan);
+      border-radius: 8px;
+      color: var(--cyan);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .back-btn:hover {
+      background: var(--cyan);
+      color: #030811;
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.6);
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .header-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, var(--cyan), var(--teal));
+      color: #030811;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 4px 16px;
+      border-radius: 20px;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+    .header h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      background: linear-gradient(135deg, #00f2fe, #4facfe, #00ff88);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.15;
+    }
+    .header p {
+      font-size: 13.5px;
+      color: #8da0b6;
+      margin-top: 6px;
+    }
+
+    /* Quick Links Bar */
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 36px;
+    }
+    .quick-link-pill {
+      background: rgba(14, 28, 48, 0.85);
+      border: 1px solid rgba(0, 242, 254, 0.25);
+      color: #c8dae8;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-family: 'Orbitron', sans-serif;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .quick-link-pill:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(0, 242, 254, 0.1);
+      transform: translateY(-2px);
+    }
+
+    /* Section Cards */
+    .section-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+      transition: border-color 0.2s;
+    }
+    .section-card:hover {
+      border-color: var(--cyan);
+    }
+
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 17px;
+      font-weight: 900;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(0, 242, 254, 0.15);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .section-title span { color: var(--cyan); }
+
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 800px) {
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    /* Key Box Styles */
+    .key-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .key-box {
+      min-width: 44px;
+      height: 36px;
+      padding: 0 10px;
+      background: rgba(0, 242, 254, 0.08);
+      border: 1px solid var(--cyan);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+    .key-desc { font-size: 12.5px; color: #a0b4c8; }
+    .key-desc strong { color: #fff; font-weight: 700; }
+
+    /* Hardware Gamepad Box */
+    .hardware-box {
+      background: rgba(14, 25, 45, 0.9);
+      border: 1.5px solid #6366f1;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .hardware-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 14px;
+      font-weight: 900;
+      color: #a5b4fc;
+      margin-bottom: 8px;
+    }
+    .btn-pill-code {
+      background: #312e81;
+      color: #ffd700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: 'Share Tech Mono', monospace;
+      font-weight: bold;
+    }
+
+    /* Live Gamepad Tester Widget */
+    .gp-tester-box {
+      background: rgba(4, 12, 24, 0.95);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .meter-bar {
+      height: 8px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .meter-fill {
+      height: 100%;
+      background: var(--cyan);
+      width: 50%;
+      transition: width 0.05s;
+    }
+
+    /* Mode Cards */
+    .mode-card {
+      background: rgba(12, 22, 38, 0.9);
+      border: 1px solid rgba(0, 242, 254, 0.2);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+    .mode-card h4 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    /* AP Ranks Table */
+    .ranks-scroll {
+      max-height: 240px;
+      overflow-y: auto;
+      background: rgba(4, 10, 20, 0.8);
+      border: 1px solid rgba(0, 242, 254, 0.2);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 11px;
+      font-family: 'Share Tech Mono', monospace;
+      line-height: 1.8;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      margin-top: 36px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(0, 242, 254, 0.2);
+      color: #6a8098;
+      font-size: 11.5px;
+    }
+    .footer b { color: var(--gold); }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Top Navigation Bar -->
+    <div class="top-bar">
+      <a href="/" class="back-btn">← BACK TO FLIGHT SIMULATOR</a>
+      <div style="font-family:'Orbitron',sans-serif; font-size:11px; color:#8da0b6;">
+        AEROSYNC PRO · FLIGHT MANUAL v2.0
+      </div>
+    </div>
+
+    <!-- Header Banner -->
+    <div class="header">
+      <div class="header-badge">OFFICIAL PILOT FLIGHT MANUAL & DIAGNOSTIC GUIDE</div>
+      <h1>AER<span>O</span>SYNC PRO</h1>
+      <p>High-Precision 6-DoF Aerial Simulation Architecture & Controls Matrix</p>
+    </div>
+
+    <!-- Quick Navigation Links -->
+    <div class="quick-links">
+      <a href="#gamepad" class="quick-link-pill">🎮 SZ-A1008 Gamepad</a>
+      <a href="#keyboard" class="quick-link-pill">⌨️ Keyboard Controls</a>
+      <a href="#remote" class="quick-link-pill">📱 Smartphone Remote</a>
+      <a href="#physics" class="quick-link-pill">🚁 6-DoF Physics</a>
+      <a href="#modes" class="quick-link-pill">🛡️ Flight Modes</a>
+      <a href="#locations" class="quick-link-pill">🗺️ 8 Departure Zones</a>
+      <a href="#ranks" class="quick-link-pill">💎 50 AP Ranks</a>
+      <a href="#credits" class="quick-link-pill">🎖️ Engineering Team</a>
+    </div>
+
+    <!-- =====================================================================
+         SECTION 1: HARDWARE GAMEPAD SETUP (MODEL: SZ-A1008)
+         ===================================================================== -->
+    <section class="section-card" id="gamepad">
+      <div class="section-title">
+        <span>🎮</span> 1. HARDWARE GAMEPAD SETUP (MODEL: SZ-A1008 & RC CONTROLLERS)
+      </div>
+
+      <div class="hardware-box">
+        <div class="hardware-title">MODEL: SZ-A1008 WIRELESS BLUETOOTH GAMEPAD SPECIFICATIONS</div>
+        <p style="font-size:12px; color:#c7d2fe; margin-bottom:10px;">
+          • <b>Battery:</b> Rechargeable Lithium-ion (400mAh) | <b>Input:</b> 5V=400mA (Micro-USB)<br>
+          • <b>Connectivity:</b> Dual Bluetooth 4.0 & Wired USB-HID | <b>Mount:</b> Includes detachable phone bracket
+        </p>
+
+        <div class="grid-2">
+          <div style="background:rgba(0,0,0,0.3); padding:10px; border-radius:6px;">
+            <b style="color:var(--cyan);">METHOD A: PC Windows Pairing via Bluetooth</b><br>
+            1. Power OFF the controller.<br>
+            2. Press and hold <span class="btn-pill-code">X + HOME</span> for 3–4 seconds until all 4 LEDs flash rapidly.<br>
+            3. On PC: Open <b>Settings → Bluetooth & devices → Add device → Bluetooth</b>.<br>
+            4. Select <b>"Gamepad"</b> or <b>"SZ-A1008"</b>. LED 1 will become solid.<br>
+            <i>(If connected as mouse, re-pair holding <span class="btn-pill-code">A + HOME</span>).</i>
+          </div>
+
+          <div style="background:rgba(0,0,0,0.3); padding:10px; border-radius:6px;">
+            <b style="color:var(--green);">METHOD B: Direct USB Cable (0-Latency)</b><br>
+            1. Plug standard Micro-USB to USB-A cable from controller into PC.<br>
+            2. Windows detects it as a plug-and-play Xbox 360 / Gamepad.<br>
+            3. Zero battery drain (charges at 5V=400mA) and zero wireless latency!
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Hardware Gamepad Tester -->
+      <div class="gp-tester-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <b style="font-family:'Orbitron',sans-serif; font-size:12px; color:var(--cyan);">LIVE HARDWARE GAMEPAD MONITOR:</b>
+          <span id="guide-gp-status" style="font-family:'Share Tech Mono',monospace; color:var(--amber); font-weight:bold;">SEARCHING FOR CONTROLLER...</span>
+        </div>
+
+        <div class="grid-2">
+          <div style="background:rgba(0,0,0,0.4); padding:8px; border-radius:6px;">
+            <span style="font-size:11px; color:#8da0b6;">LEFT STICK (Yaw & Throttle):</span>
+            <div id="guide-stick-left-txt" style="font-family:monospace; color:var(--cyan); font-size:12px;">X: 0.00 | Y: 0.00</div>
+            <div class="meter-bar"><div id="guide-bar-thr" class="meter-fill" style="width:50%;"></div></div>
+          </div>
+
+          <div style="background:rgba(0,0,0,0.4); padding:8px; border-radius:6px;">
+            <span style="font-size:11px; color:#8da0b6;">RIGHT STICK (Roll & Pitch):</span>
+            <div id="guide-stick-right-txt" style="font-family:monospace; color:var(--cyan); font-size:12px;">X: 0.00 | Y: 0.00</div>
+            <div class="meter-bar"><div id="guide-bar-pitch" class="meter-fill" style="width:50%;"></div></div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px; font-size:11.5px; color:#c8dae8;">
+          <b>SZ-A1008 Button Mapping:</b>
+          <span style="color:#00ff88;">[A] Takeoff/Land</span> | 
+          <span style="color:#00f2fe;">[B] Return to Home</span> | 
+          <span style="color:#00f2fe;">[X] AI Learning Tasks</span> | 
+          <span style="color:#ffd700;">[Y] Reset</span> | 
+          <span style="color:#a5b4fc;">[L1] Cam View</span> | 
+          <span style="color:#a5b4fc;">[R1] Photo</span> | 
+          <span style="color:#a5b4fc;">[L2] Drone Eye</span> | 
+          <span style="color:#a5b4fc;">[R2] REC</span> | 
+          <span style="color:#ffaa00;">[Select] Turtle</span> | 
+          <span style="color:#00ff88;">[Start] Arm Motors</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 2: KEYBOARD FLIGHT CONTROLS MATRIX
+         ===================================================================== -->
+    <section class="section-card" id="keyboard">
+      <div class="section-title">
+        <span>⌨️</span> 2. KEYBOARD FLIGHT CONTROLS MATRIX
+      </div>
+
+      <div class="grid-4">
+        <!-- 1. Flight Movement -->
+        <div style="background:rgba(0,242,254,0.04); border:1px solid rgba(0,242,254,0.15); border-radius:8px; padding:12px;">
+          <h4 style="font-family:'Orbitron',sans-serif; color:var(--cyan); font-size:11.5px; margin-bottom:8px;">FLIGHT MOVEMENT</h4>
+          <div class="key-row"><div class="key-box">W</div><span style="color:#6a8098;">/</span><div class="key-box">S</div><div class="key-desc"><strong>Pitch</strong><br>Forward / Backward</div></div>
+          <div class="key-row"><div class="key-box">A</div><span style="color:#6a8098;">/</span><div class="key-box">D</div><div class="key-desc"><strong>Roll</strong><br>Tilt Left / Right</div></div>
+          <div class="key-row"><div class="key-box">Q</div><span style="color:#6a8098;">/</span><div class="key-box">E</div><div class="key-desc"><strong>Yaw</strong><br>Rotate Heading Turn</div></div>
+          <div class="key-row"><div class="key-box">Shift</div><span style="color:#6a8098;">/</span><div class="key-box">Ctrl</div><div class="key-desc"><strong>Throttle</strong><br>Climb / Descend</div></div>
+        </div>
+
+        <!-- 2. System Operations -->
+        <div style="background:rgba(0,255,136,0.04); border:1px solid rgba(0,255,136,0.15); border-radius:8px; padding:12px;">
+          <h4 style="font-family:'Orbitron',sans-serif; color:var(--green); font-size:11.5px; margin-bottom:8px;">SYSTEM CONTROLS</h4>
+          <div class="key-row"><div class="key-box" style="color:var(--green); border-color:var(--green);">Space</div><div class="key-desc"><strong>Takeoff / Land</strong><br>Arm & Launch motors</div></div>
+          <div class="key-row"><div class="key-box" style="color:var(--green); border-color:var(--green);">H</div><div class="key-desc"><strong>Return to Home</strong><br>Autonomous RTH</div></div>
+          <div class="key-row"><div class="key-box" style="color:var(--green); border-color:var(--green);">R</div><div class="key-desc"><strong>Reset</strong><br>Respawn at launch pad</div></div>
+          <div class="key-row"><div class="key-box" style="color:var(--green); border-color:var(--green);">T</div><div class="key-desc"><strong>Turtle Mode</strong><br>Flip upside down drone</div></div>
+        </div>
+
+        <!-- 3. Camera & Vision -->
+        <div style="background:rgba(79,172,254,0.04); border:1px solid rgba(79,172,254,0.15); border-radius:8px; padding:12px;">
+          <h4 style="font-family:'Orbitron',sans-serif; color:var(--teal); font-size:11.5px; margin-bottom:8px;">CAMERA &amp; VISION</h4>
+          <div class="key-row"><div class="key-box" style="color:var(--teal); border-color:var(--teal);">C</div><div class="key-desc"><strong>Cam View</strong><br>Chase / FPV / Top / Orbit</div></div>
+          <div class="key-row"><div class="key-box" style="color:var(--teal); border-color:var(--teal);">V</div><div class="key-desc"><strong>Dual Camera PiP</strong><br>Picture-in-Picture</div></div>
+          <div class="key-row"><div class="key-box" style="color:var(--teal); border-color:var(--teal);">P</div><div class="key-desc"><strong>Take Photo</strong><br>Capture aerial shot</div></div>
+          <div class="key-row"><div class="key-box" style="color:var(--teal); border-color:var(--teal);">Wheel</div><div class="key-desc"><strong>Gimbal Pitch</strong><br>0° down to -90°</div></div>
+        </div>
+
+        <!-- 4. Flight Modes & Atmosphere -->
+        <div style="background:rgba(255,215,0,0.04); border:1px solid rgba(255,215,0,0.15); border-radius:8px; padding:12px;">
+          <h4 style="font-family:'Orbitron',sans-serif; color:var(--gold); font-size:11.5px; margin-bottom:8px;">MODES &amp; ATMOSPHERE</h4>
+          <div class="key-row"><div class="key-box" style="color:var(--gold); border-color:var(--gold);">M</div><div class="key-desc"><strong>2D Satellite Map</strong><br>Toggle Leaflet Net Map</div></div>
+          <div class="key-row"><div class="key-box" style="color:var(--gold); border-color:var(--gold);">F</div><div class="key-desc"><strong>Weather Menu</strong><br>Day / Sunset / Rain / Fog</div></div>
+          <div class="key-row"><div class="key-box" style="color:var(--gold); border-color:var(--gold);">L</div><div class="key-desc"><strong>Lights</strong><br>LED Navigation strobes</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 3: SMARTPHONE REMOTE & INSTANT QR CODE CAMERA SCANNING
+         ===================================================================== -->
+    <section class="section-card" id="remote">
+      <div class="section-title">
+        <span>📱</span> 3. SMARTPHONE REMOTE CONTROLLER &amp; INSTANT QR SCANNING
+      </div>
+
+      <p style="font-size:12.5px; color:#a0b4c8; margin-bottom:14px;">
+        Fly the quadcopter using your smartphone touchscreen as a full dual-stick remote controller. Simply click <b>📱 REMOTE</b> on the top bar and point your iPhone or Android camera at the QR code on your PC screen:
+      </p>
+
+      <div class="grid-4">
+        <div style="background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:8px; padding:12px;">
+          <b style="color:var(--cyan);">Method 1: 📶 Wi-Fi QR Code (Fastest)</b><br>
+          <span style="font-size:11.5px; color:#8da0b6;">Point phone camera at the high-contrast on-screen QR code for instant, zero-configuration connection.</span>
+        </div>
+        <div style="background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:8px; padding:12px;">
+          <b style="color:var(--gold);">Method 2: 🔑 6-Digit PIN Pairing</b><br>
+          <span style="font-size:11.5px; color:#8da0b6;">Open <code>/controller.html</code> on your mobile browser and type the 6-digit session PIN to link.</span>
+        </div>
+        <div style="background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:8px; padding:12px;">
+          <b style="color:var(--green);">Method 3: 🌐 WebRTC Peer-to-Peer</b><br>
+          <span style="font-size:11.5px; color:#8da0b6;">Direct browser-to-browser UDP DataChannel for sub-millisecond stick response.</span>
+        </div>
+        <div style="background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:8px; padding:12px;">
+          <b style="color:var(--amber);">Method 4: 📡 HTTP Stream Fallback</b><br>
+          <span style="font-size:11.5px; color:#8da0b6;">Firewall-proof HTTP/2 fetch & Server-Sent Events (SSE) that operates seamlessly across all cellular carriers.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 4: AI FLIGHT ACADEMY // LEARNING TASK GIVER
+         ===================================================================== -->
+    <section class="section-card" id="academy">
+      <div class="section-title">
+        <span>🤖</span> 4. AI FLIGHT ACADEMY // LEARNING TASK GIVER
+      </div>
+
+      <p style="font-size:12.5px; color:#a0b4c8; margin-bottom:14px;">
+        Designed to take pilots from complete beginners to master drone aviators. Access the academy anytime via the top taskbar <b>🤖 AI TASKS</b> button to embark on 5 progressive hands-on certification lessons:
+      </p>
+
+      <div class="grid-3" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px;">
+        <div style="background:rgba(0,242,254,0.06); border:1.5px solid rgba(0,242,254,0.35); border-radius:8px; padding:12px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <b style="color:#00f2fe; font-size:11px;">CADET • LEVEL 1</b>
+            <span style="color:#ffd700; font-weight:bold; font-size:10px;">🏆 +50 AP</span>
+          </div>
+          <div style="font-family:'Orbitron',sans-serif; color:#fff; font-size:12px; margin-bottom:4px;">1. TAKEOFF &amp; 15M STABLE HOVER</div>
+          <span style="font-size:11.5px; color:#8da0b6;">Ascend to 12m–18m and hold steady position over Helipad Alpha for 5.0 seconds. Teaches throttle equilibrium and barometric altitude hold.</span>
+        </div>
+
+        <div style="background:rgba(0,255,136,0.06); border:1.5px solid rgba(0,255,136,0.35); border-radius:8px; padding:12px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <b style="color:#00ff88; font-size:11px;">ROOKIE • LEVEL 2</b>
+            <span style="color:#ffd700; font-weight:bold; font-size:10px;">🏆 +100 AP</span>
+          </div>
+          <div style="font-family:'Orbitron',sans-serif; color:#fff; font-size:12px; margin-bottom:4px;">2. FORWARD AIRSPEED SPRINT</div>
+          <span style="font-size:11.5px; color:#8da0b6;">Pitch forward and accelerate down the city avenue to exceed 35 km/h for 3.0 seconds under 60m altitude. Teaches forward aerodynamic attitude.</span>
+        </div>
+
+        <div style="background:rgba(255,215,0,0.06); border:1.5px solid rgba(255,215,0,0.35); border-radius:8px; padding:12px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <b style="color:#ffd700; font-size:11px;">PILOT • LEVEL 3</b>
+            <span style="color:#ffd700; font-weight:bold; font-size:10px;">🏆 +150 AP</span>
+          </div>
+          <div style="font-family:'Orbitron',sans-serif; color:#fff; font-size:12px; margin-bottom:4px;">3. COORDINATED BANKING TURNS</div>
+          <span style="font-size:11.5px; color:#8da0b6;">Roll and yaw into banked turns, completing a 90° heading shift at airspeed over 20 km/h without losing elevation.</span>
+        </div>
+
+        <div style="background:rgba(192,132,252,0.06); border:1.5px solid rgba(192,132,252,0.35); border-radius:8px; padding:12px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <b style="color:#c084fc; font-size:11px;">NAVIGATOR • LEVEL 4</b>
+            <span style="color:#ffd700; font-weight:bold; font-size:10px;">🏆 +200 AP</span>
+          </div>
+          <div style="font-family:'Orbitron',sans-serif; color:#fff; font-size:12px; margin-bottom:4px;">4. HIGHRISE RECON &amp; PHOTO</div>
+          <span style="font-size:11.5px; color:#8da0b6;">Fly beyond 100m distance from base, climb to over 30m altitude, align the camera gimbal and capture a high-res photo (`Key P` or `PHOTO`).</span>
+        </div>
+
+        <div style="background:rgba(255,68,68,0.06); border:1.5px solid rgba(255,68,68,0.35); border-radius:8px; padding:12px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <b style="color:#ff6666; font-size:11px;">MASTER • LEVEL 5</b>
+            <span style="color:#ffd700; font-weight:bold; font-size:10px;">🏆 +300 AP</span>
+          </div>
+          <div style="font-family:'Orbitron',sans-serif; color:#fff; font-size:12px; margin-bottom:4px;">5. PRECISION HELIPAD TOUCHDOWN</div>
+          <span style="font-size:11.5px; color:#8da0b6;">Navigate back to Helipad Alpha and perform a gentle touchdown within 3.0m of the center circle with descent speed under 1.5 m/s.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 5: INTERACTIVE RETURN-TO-HOME (RTH) SYSTEM
+         ===================================================================== -->
+    <section class="section-card" id="rth">
+      <div class="section-title">
+        <span>🏠</span> 5. INTERACTIVE RETURN-TO-HOME (RTH) SYSTEM
+      </div>
+
+      <p style="font-size:12.5px; color:#a0b4c8; margin-bottom:14px;">
+        Triggered via key <b>H</b>, gamepad button <b>[B]</b>, or the top bar <b>🏠 RTH</b> button. The drone executes a safe 4-stage autonomous RTK recovery profile:
+      </p>
+
+      <div class="grid-4">
+        <div style="background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:8px; padding:12px;">
+          <b style="color:var(--cyan);">1. Safe Altitude Climb</b><br>
+          <span style="font-size:11.5px; color:#8da0b6;">Ascends vertically to safe transit altitude (min 32m) while rotating heading directly towards Helipad Alpha.</span>
+        </div>
+        <div style="background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:8px; padding:12px;">
+          <b style="color:var(--green);">2. Direct High-Speed Cruise</b><br>
+          <span style="font-size:11.5px; color:#8da0b6;">Flies at 35–40 km/h straight back to the base station, avoiding street-level obstacles.</span>
+        </div>
+        <div style="background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:8px; padding:12px;">
+          <b style="color:var(--gold);">3. Hover Deceleration</b><br>
+          <span style="font-size:11.5px; color:#8da0b6;">Brakes smoothly over Helipad Alpha, absorbing all horizontal momentum and stabilizing for 1 second.</span>
+        </div>
+        <div style="background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:8px; padding:12px;">
+          <b style="color:var(--teal);">4. Precision Touchdown</b><br>
+          <span style="font-size:11.5px; color:#8da0b6;">Descends at -1.0 m/s with micro-guidance centering onto the pad, cutting motors and stopping propeller fans upon touchdown.</span>
+        </div>
+      </div>
+
+      <div style="background:rgba(0,255,136,0.08); border:1px solid #00ff88; border-radius:8px; padding:10px 14px; margin-top:12px; font-size:12px; color:#c8dae8;">
+        💡 <b>Instant Stick Override:</b> Pilot safety is paramount. If you move any control stick (pitch, roll, yaw, or throttle) or click <b>✕ CANCEL</b> on the interactive card, RTH immediately disengages and restores manual pilot command with voice confirmation.
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 6: 2D TACTICAL NET MAP (LEAFLET & LIVE PLACE NAMES)
+         ===================================================================== -->
+    <section class="section-card" id="map2d">
+      <div class="section-title">
+        <span>🛰️</span> 6. 2D TACTICAL NET MAP &amp; FAST TRAVEL
+      </div>
+
+      <p style="font-size:12.5px; color:#a0b4c8; margin-bottom:14px;">
+        Powered by Leaflet.js with CartoDB Voyager and Esri Satellite raster tiles, providing real-time place names, building footprints, and GPS drone tracking:
+      </p>
+
+      <div class="grid-3" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px;">
+        <div style="background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:8px; padding:12px;">
+          <b style="color:var(--cyan);">🛰️ Satellite &amp; Voyager Place Names</b><br>
+          <span style="font-size:11.5px; color:#8da0b6;">Switch between high-res satellite imagery, CartoDB Voyager street maps, and OpenStreetMap road grids with one click.</span>
+        </div>
+        <div style="background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:8px; padding:12px;">
+          <b style="color:var(--green);">🎯 Real-Time Drone Marker &amp; Heading</b><br>
+          <span style="font-size:11.5px; color:#8da0b6;">Displays the drone's live GPS position with a rotating heading beam, pulse ring, and 250-node breadcrumb flight trail.</span>
+        </div>
+        <div style="background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:8px; padding:12px;">
+          <b style="color:var(--gold);">⚡ Click to Fast-Travel</b><br>
+          <span style="font-size:11.5px; color:#8da0b6;">Click anywhere on the 2D map to instantly teleport the drone to that location and inspect landmarks or rooftops.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 4: 6-DoF FLIGHT DYNAMICS & 120HZ DETERMINISTIC PHYSICS
+         ===================================================================== -->
+    <section class="section-card" id="physics">
+      <div class="section-title">
+        <span>🚁</span> 4. 6-DoF FLIGHT DYNAMICS &amp; 120HZ PHYSICS ENGINE
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <h4 style="font-family:'Orbitron',sans-serif; color:var(--cyan); font-size:12px; margin-bottom:6px;">DETERMINISTIC 120HZ SUB-STEPPING</h4>
+          <p style="font-size:12px; color:#8da0b6;">
+            The physics engine calculates rotor thrust, drag tensors, gravity, and angular momentum using a <b>fixed 120Hz sub-stepping accumulator</b>. 
+            Flight response is identical whether your monitor is 60Hz, 120Hz, or 144Hz.
+          </p>
+        </div>
+        <div>
+          <h4 style="font-family:'Orbitron',sans-serif; color:var(--green); font-size:12px; margin-bottom:6px;">QUATERNION INTEGRATION (ZERO GIMBAL LOCK)</h4>
+          <p style="font-size:12px; color:#8da0b6;">
+            All spatial rotations utilize continuous <b>Hamiltonian Quaternions ($\mathbf{q} \leftarrow \mathbf{q} \otimes \Delta\mathbf{q}$)</b>. 
+            Pitching past 90° or performing inverted 360° aerobatic loops never locks axes or causes rotation flips.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 5: FLIGHT PROFILES & SPEED TUNING
+         ===================================================================== -->
+    <section class="section-card" id="modes">
+      <div class="section-title">
+        <span>🛡️</span> 5. FLIGHT PROFILES &amp; SPEED TUNING
+      </div>
+
+      <div class="grid-4">
+        <div class="mode-card">
+          <h4 style="color:var(--green);">NORMAL (P-MODE)</h4>
+          <div style="font-size:11px; color:#8da0b6;">65 km/h Top Speed<br>GPS Altitude Hold<br>Auto-Leveling Equilibrium</div>
+        </div>
+        <div class="mode-card">
+          <h4 style="color:var(--red);">SPORT (S-MODE)</h4>
+          <div style="font-size:11px; color:#8da0b6;">137 km/h Top Speed<br>55° Aggressive Tilt<br>Rapid Motor Torque</div>
+        </div>
+        <div class="mode-card">
+          <h4 style="color:var(--teal);">CINEMATIC (CINE)</h4>
+          <div style="font-size:11px; color:#8da0b6;">32 km/h Top Speed<br>Dampened Inertia Curves<br>Smooth Aerial Filming</div>
+        </div>
+        <div class="mode-card">
+          <h4 style="color:var(--amber);">MANUAL (ACRO)</h4>
+          <div style="font-size:11px; color:#8da0b6;">Pure Rate Control<br>Full 3D Acrobatic Flight<br>Maximum AP Yield</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 6: MERGED INFINITE FUSION METROPOLIS (24KM+ OPEN WORLD)
+         ===================================================================== -->
+    <section class="section-card" id="locations">
+      <div class="section-title">
+        <span>🗺️</span> 6. MERGED INFINITE FUSION METROPOLIS (GM BIGCITY &amp; CITY MAP)
+      </div>
+
+      <div style="background:rgba(0,242,254,0.06); border:1px solid rgba(0,242,254,0.3); border-radius:8px; padding:12px 16px; margin-bottom:16px; font-size:12px; line-height:1.55; color:#c8dae8;">
+        <b>🌐 TWO SOURCE MAPS MERGED INTO ONE DYNAMIC OPEN WORLD:</b><br>
+        AeroSync Pro seamlessly unites <b>Garry's Mod Bigcity</b> (dense skyscraper metropolis) and <b>City Map</b> (expansive roadway grid) into an endless, streamed 24km+ universe. Surrounding tiles (1800m × 1800m) are loaded dynamically around the drone with seamless 44m highways, green parks, aerial gate waypoints, and real-time 3D LiDAR collision indexing.
+      </div>
+
+      <div class="grid-4">
+        <div style="background:rgba(0,0,0,0.3); padding:10px; border-radius:6px;">
+          <b style="color:var(--cyan);">1. Downtown Plaza (0m)</b><br>
+          <span style="font-size:11px; color:#8da0b6;">City Center core launch helipad surrounded by glass skyscrapers and animated traffic.</span>
+        </div>
+        <div style="background:rgba(0,0,0,0.3); padding:10px; border-radius:6px;">
+          <b style="color:var(--cyan);">2. Airport Runway (1100m)</b><br>
+          <span style="font-size:11px; color:#8da0b6;">Dual commercial runways 09L/09R with hangars and revolving ATC radar dish.</span>
+        </div>
+        <div style="background:rgba(0,0,0,0.3); padding:10px; border-radius:6px;">
+          <b style="color:var(--cyan);">3. Rooftop Helipad (135m)</b><br>
+          <span style="font-size:11px; color:#8da0b6;">Skyscraper rooftop helipad atop the AeroSync Global Tower.</span>
+        </div>
+        <div style="background:rgba(0,0,0,0.3); padding:10px; border-radius:6px;">
+          <b style="color:var(--cyan);">4. Skybridge Arch (81m)</b><br>
+          <span style="font-size:11px; color:#8da0b6;">Elevated suspension expressway connecting high-rise towers.</span>
+        </div>
+        <div style="background:rgba(0,0,0,0.3); padding:10px; border-radius:6px;">
+          <b style="color:var(--cyan);">5. Waterfront Coast (750m)</b><br>
+          <span style="font-size:11px; color:#8da0b6;">Ocean observation deck, gantry cargo cranes, and shipping containers.</span>
+        </div>
+        <div style="background:rgba(0,0,0,0.3); padding:10px; border-radius:6px;">
+          <b style="color:var(--cyan);">6. Grand Stadium (-600m)</b><br>
+          <span style="font-size:11px; color:#8da0b6;">Olympic sports arena with dive-through halo roof ring and floodlights.</span>
+        </div>
+        <div style="background:rgba(0,0,0,0.3); padding:10px; border-radius:6px;">
+          <b style="color:var(--cyan);">7. Marina Bay (540m)</b><br>
+          <span style="font-size:11px; color:#8da0b6;">Yacht harbor slips, luxury speedboats, and 45m striped maritime lighthouse.</span>
+        </div>
+        <div style="background:rgba(0,0,0,0.3); padding:10px; border-radius:6px;">
+          <b style="color:var(--cyan);">8. Science &amp; Observatory Campus (-900m)</b><br>
+          <span style="font-size:11px; color:#8da0b6;">Flat landscaped research campus, deep-space satellite dishes, and astronomical observatory dome.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 7: AERO POINTS & 50 PILOT RANKS PROGRESSION
+         ===================================================================== -->
+    <section class="section-card" id="ranks">
+      <div class="section-title">
+        <span>💎</span> 7. AERO POINTS (AP) &amp; 50 PILOT RANKS PROGRESSION
+      </div>
+
+      <div style="margin-bottom:12px; font-size:12px; color:#c8dae8;">
+        <b>Earning Aero Points:</b>
+        <span style="color:var(--gold);">Fly Distance: 1 AP per 80m</span> | 
+        <span style="color:var(--green);">Aerial Photo: +25 AP</span> | 
+        <span style="color:var(--red);">Acrobatic Stunt: +50 AP</span> | 
+        <span style="color:var(--cyan);">Pass Racing Gate: +30 AP</span> | 
+        <span style="color:var(--amber);">Mission Complete: +300 AP</span>
+      </div>
+
+      <div class="ranks-scroll">
+        <b>50 PILOT RANKS (200 AP PER RANK):</b><br>
+        <span style="color:#8da0b6;">R1 Beginner (0 AP) → R2 Novice (200 AP) → R3 Trainee (400 AP) → R4 Recruit (600 AP) → R5 Initiate (800 AP) → R6 Scout → R7 Pathfinder → R8 Tracker → R9 Ranger → R10 Operator</span><br>
+        <span style="color:#4ac0f0;">R11 Specialist → R12 Technician → R13 Engineer → R14 Aviator → R15 Navigator → R16 Blazer → R17 Pioneer → R18 Vanguard → R19 Sentinel → R20 Guardian</span><br>
+        <span style="color:#00ff88;">R21 Defender → R22 Champion → R23 Hero → R24 Elite → R25 Veteran → R26 Master → R27 Grandmaster → R28 Supreme → R29 Ace → R30 Titan</span><br>
+        <span style="color:#ff8800;">R31 Legend → R32 Mythic → R33 Phantom → R34 Spectre → R35 Shadow → R36 Nova → R37 Phoenix → R38 Dragon → R39 Demon → R40 Overlord</span><br>
+        <span style="color:#ff0044;">R41 Conqueror → R42 Sovereign → R43 Emperor → R44 Divine → R45 Celestial → R46 Immortal → R47 Ascendant → R48 Transcendent → R49 Inferno → R50 Aero God (9,800+ AP)</span>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 8: EXECUTIVE CREDITS & ENGINEERING TEAM
+         ===================================================================== -->
+    <section class="section-card" id="credits">
+      <div class="section-title">
+        <span>🎖️</span> 8. EXECUTIVE CREDITS &amp; ENGINEERING TEAM
+      </div>
+
+      <div class="grid-2">
+        <div style="background:rgba(0,0,0,0.3); padding:14px; border-radius:8px; border-left:3px solid var(--gold);">
+          <div style="font-size:11px; color:#8da0b6;">PILOT &amp; LEAD ARCHITECT</div>
+          <div style="font-family:'Orbitron',sans-serif; font-size:16px; font-weight:900; color:#ffd700;">SHREYASH</div>
+          <div style="font-size:11.5px; color:#a0b4c8; margin-top:4px;">Flight Physics Tuning, System Integration, Mission Architecture</div>
+        </div>
+
+        <div style="background:rgba(0,0,0,0.3); padding:14px; border-radius:8px; border-left:3px solid var(--cyan);">
+          <div style="font-size:11px; color:#8da0b6;">CO-PILOT &amp; DEVELOPMENT PARTNER</div>
+          <div style="font-family:'Orbitron',sans-serif; font-size:16px; font-weight:900; color:var(--cyan);">ARJUN MENON</div>
+          <div style="font-size:11.5px; color:#a0b4c8; margin-top:4px;">Remote Controller Protocol, WebRTC Synchronization, Telemetry Deck</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <div class="footer">
+      <b>AEROSYNC PRO</b> — AUTONOMOUS FLIGHT SIMULATION SYSTEM · REAL PHYSICS · REAL CHALLENGE · REAL FUN
+    </div>
+  </div>
+
+  <!-- Live Hardware Gamepad Poller Script for Guide Page -->
+  <script>
+    function pollGuideGamepad() {
+      if (!navigator.getGamepads) return;
+      const gamepads = navigator.getGamepads();
+      let active = null;
+      for (let i = 0; i < gamepads.length; i++) {
+        if (gamepads[i] && gamepads[i].connected) { active = gamepads[i]; break; }
+      }
+
+      const statusEl = document.getElementById('guide-gp-status');
+      const leftTxt = document.getElementById('guide-stick-left-txt');
+      const rightTxt = document.getElementById('guide-stick-right-txt');
+      const barThr = document.getElementById('guide-bar-thr');
+      const barPitch = document.getElementById('guide-bar-pitch');
+
+      if (active) {
+        statusEl.innerText = `● CONNECTED: ${active.id.substring(0, 26)}...`;
+        statusEl.style.color = '#00ff88';
+
+        const yaw = (active.axes[0] || 0);
+        const thr = (active.axes[1] || 0);
+        const roll = (active.axes[2] || 0);
+        const pitch = (-(active.axes[3] || 0));
+
+        leftTxt.innerText = `Yaw: ${yaw.toFixed(2)} | Thr: ${thr.toFixed(2)}`;
+        rightTxt.innerText = `Roll: ${roll.toFixed(2)} | Pitch: ${pitch.toFixed(2)}`;
+
+        barThr.style.width = `${Math.round(((1.0 - thr) / 2.0) * 100)}%`;
+        barPitch.style.width = `${Math.round(((pitch + 1.0) / 2.0) * 100)}%`;
+      } else {
+        statusEl.innerText = 'WAITING FOR GAMEPAD (Press any button on SZ-A1008)...';
+        statusEl.style.color = '#ffaa00';
+      }
+
+      requestAnimationFrame(pollGuideGamepad);
+    }
+    requestAnimationFrame(pollGuideGamepad);
+  </script>
+</body>
+</html>

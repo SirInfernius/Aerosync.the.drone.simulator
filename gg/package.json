@@ -1,0 +1,23 @@
+{
+  "name": "fpv-drone-simulator",
+  "version": "1.0.0",
+  "description": "High-Fidelity 3D FPV Drone Simulator with Smartphone Remote Controller & Aerobatic Stunts",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "setup": "node scripts/download_dependencies.js",
+    "download-deps": "node scripts/download_dependencies.js"
+  },
+  "dependencies": {},
+  "keywords": [
+    "fpv",
+    "drone",
+    "simulator",
+    "threejs",
+    "quadcopter",
+    "physics",
+    "remote-control"
+  ],
+  "author": "Antigravity",
+  "license": "MIT"
+}

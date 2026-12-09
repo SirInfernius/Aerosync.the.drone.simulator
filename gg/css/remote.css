@@ -1,0 +1,531 @@
+@import url('https://fonts.googleapis.com/css2?family=Jura:wght@600;700;800&family=Orbitron:wght@600;800;900&family=Share+Tech+Mono&display=swap');
+
+:root {
+  --rc-bg: #070d18;
+  --rc-surface: #0b1526;
+  --rc-panel: rgba(14, 25, 42, 0.95);
+  --rc-border: rgba(0, 242, 254, 0.3);
+  --rc-cyan: #00f2fe;
+  --rc-blue: #38bdf8;
+  --rc-green: #00ff88;
+  --rc-red: #ff334b;
+  --rc-amber: #ffaa00;
+  --rc-gold: #ffd700;
+  --rc-metal: linear-gradient(145deg, #2a3b50, #142030);
+  --rc-knob: radial-gradient(circle at 35% 35%, #38bdf8 0%, #0284c7 40%, #0f172a 85%, #020617 100%);
+}
+
+* {
+  box-sizing: border-box;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  margin: 0;
+  padding: 0;
+}
+
+body, html {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: #030710;
+  font-family: 'Jura', -apple-system, sans-serif;
+  color: #fff;
+}
+
+/* ============================================================
+   DJI RC PRO 2 HARDWARE CHASSIS
+   ============================================================ */
+#remote-app {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: env(safe-area-inset-top, 4px) env(safe-area-inset-right, 10px) env(safe-area-inset-bottom, 4px) env(safe-area-inset-left, 10px);
+  background: radial-gradient(ellipse at 50% 25%, #101c30 0%, #080f1c 55%, #03060c 100%);
+  position: relative;
+  overflow: hidden;
+  gap: 3px;
+}
+
+/* Carbon Fiber Ergonomic Side Handgrips */
+#remote-app::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 100%;
+  background: repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 6px),
+              linear-gradient(to right, rgba(0,0,0,0.8), transparent);
+  pointer-events: none;
+  border-right: 1px solid rgba(0, 242, 254, 0.15);
+}
+
+#remote-app::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 24px;
+  height: 100%;
+  background: repeating-linear-gradient(-45deg, rgba(255,255,255,0.03) 0, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 6px),
+              linear-gradient(to left, rgba(0,0,0,0.8), transparent);
+  pointer-events: none;
+  border-left: 1px solid rgba(0, 242, 254, 0.15);
+}
+
+/* ============================================================
+   TOP AVIONICS STATUS & ANTENNA BAR
+   ============================================================ */
+.top-status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(11, 22, 38, 0.94);
+  border: 1px solid var(--rc-border);
+  border-radius: 8px;
+  padding: 3px 10px;
+  font-size: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7);
+  z-index: 10;
+  backdrop-filter: blur(8px);
+}
+
+.conn-status {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 9px;
+  color: #ffaa00;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+}
+.conn-status.online {
+  color: var(--rc-green);
+  text-shadow: 0 0 8px rgba(0, 255, 136, 0.6);
+}
+
+.rf-antenna-badge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 8.5px;
+  color: #8da0b6;
+}
+.rf-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 10px;
+}
+.rf-bar {
+  width: 2.5px;
+  background: var(--rc-cyan);
+  border-radius: 1px;
+}
+.rf-bar.b1 { height: 3px; }
+.rf-bar.b2 { height: 5px; }
+.rf-bar.b3 { height: 7.5px; }
+.rf-bar.b4 { height: 10px; }
+
+.rc-title-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.rc-model-tag {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: #ffffff;
+}
+.rc-model-tag span { color: var(--rc-cyan); }
+.rc-credits-subtag {
+  font-size: 8px;
+  color: #8da0b6;
+  font-family: 'Share Tech Mono', monospace;
+}
+.rc-credits-subtag b { color: var(--rc-gold); }
+
+.rc-top-right-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-pin-pill {
+  background: rgba(0, 242, 254, 0.12);
+  border: 1px solid rgba(0, 242, 254, 0.35);
+  color: var(--rc-cyan);
+  font-size: 9px;
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-family: 'Share Tech Mono', monospace;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.15s;
+}
+.btn-pin-pill:hover {
+  background: var(--rc-cyan);
+  color: #030811;
+}
+
+.bat-pill {
+  font-family: 'Share Tech Mono', monospace;
+  color: var(--rc-green);
+  font-weight: 800;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* ============================================================
+   FLIGHT TELEMETRY RIBBON
+   ============================================================ */
+.telemetry-strip {
+  display: flex;
+  justify-content: space-around;
+  background: rgba(8, 16, 28, 0.9);
+  border: 1px solid rgba(0, 242, 254, 0.22);
+  border-radius: 6px;
+  padding: 3px 6px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9.5px;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
+}
+
+.telem-item {
+  color: #9cb3c9;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.telem-item span {
+  color: var(--rc-cyan);
+  font-weight: 900;
+}
+
+/* Weather Presets Bar */
+.sub-bar-group {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  padding: 1px 0;
+}
+
+.btn-pill {
+  background: rgba(14, 25, 42, 0.9);
+  border: 1px solid rgba(0, 242, 254, 0.25);
+  color: #9cb3c9;
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 8.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.btn-pill:hover, .btn-pill.active {
+  background: var(--rc-cyan);
+  color: #030811;
+  font-weight: 900;
+  box-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
+  border-color: #fff;
+}
+
+/* ============================================================
+   TWIN CNC MACHINED GIMBAL STICKS & CENTER FLIGHT CONSOLE
+   ============================================================ */
+.joysticks-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex: 1;
+  padding: 2px 8px;
+  position: relative;
+}
+
+.stick-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  position: relative;
+}
+
+/* Machined Aluminum Gimbal Bezel with Ticks */
+.stick-base {
+  width: clamp(96px, 29vh, 128px);
+  height: clamp(96px, 29vh, 128px);
+  background: radial-gradient(circle at 50% 50%, #152438 0%, #0a1322 60%, #03070f 100%);
+  border: 3px solid #203a58;
+  border-radius: 50%;
+  position: relative;
+  box-shadow: inset 0 0 25px rgba(0, 242, 254, 0.2), 0 8px 24px rgba(0, 0, 0, 0.9);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.stick-base.active {
+  border-color: var(--rc-green);
+  box-shadow: inset 0 0 35px rgba(0, 255, 136, 0.35), 0 0 20px rgba(0, 255, 136, 0.45);
+}
+
+/* Internal Gimbal Degree Angle Rings */
+.stick-base::before {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border: 1px dashed rgba(0, 242, 254, 0.28);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* Axis Crosshairs */
+.stick-base::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: rgba(0, 242, 254, 0.2);
+  pointer-events: none;
+}
+
+/* Knurled Metal Gimbal Knob */
+.stick-knob {
+  width: clamp(34px, 9vh, 44px);
+  height: clamp(34px, 9vh, 44px);
+  background: radial-gradient(circle at 35% 35%, #00f2fe 0%, #0284c7 45%, #0f172a 85%, #020617 100%);
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  position: absolute;
+  top: 32%;
+  left: 32%;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.9), 0 0 14px rgba(0, 242, 254, 0.7);
+  pointer-events: none;
+  transition: transform 0.04s ease-out;
+}
+
+.stick-knob::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 12px;
+  height: 12px;
+  background: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #ffffff;
+}
+
+.stick-label {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 8px;
+  font-weight: 900;
+  color: #9cb3c9;
+  letter-spacing: 0.8px;
+}
+
+.stick-telemetry-badge {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 8px;
+  color: var(--rc-cyan);
+  background: rgba(8, 16, 28, 0.85);
+  border: 1px solid rgba(0, 242, 254, 0.3);
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+/* ============================================================
+   CENTER TOUCHSCREEN CONSOLE
+   ============================================================ */
+.center-console {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: clamp(120px, 30vw, 155px);
+  background: rgba(10, 20, 34, 0.85);
+  border: 1px solid rgba(0, 242, 254, 0.28);
+  border-radius: 10px;
+  padding: 6px 8px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.7);
+}
+
+.btn-drone-eye {
+  width: 100%;
+  background: linear-gradient(135deg, #10243d, #1e3a8a);
+  border: 1.5px solid var(--rc-cyan);
+  color: #fff;
+  padding: 5px 0;
+  border-radius: 6px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+  transition: all 0.15s;
+}
+.btn-drone-eye.active {
+  background: linear-gradient(135deg, #ff0077, #ff5500);
+  border-color: #fff;
+  box-shadow: 0 0 16px rgba(255, 0, 119, 0.8);
+}
+
+/* Flight Mode Rocker Switch */
+.mode-toggle-group {
+  display: flex;
+  width: 100%;
+  background: rgba(8, 14, 24, 0.95);
+  border: 1px solid var(--rc-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.btn-mode-m {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #7b93a8;
+  padding: 5px 0;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-mode-m.active {
+  background: var(--rc-cyan);
+  color: #030811;
+  font-weight: 900;
+  box-shadow: 0 0 10px rgba(0, 242, 254, 0.6);
+}
+
+/* 360° Acro Stunt Pad */
+.stunts-row {
+  display: flex;
+  width: 100%;
+  gap: 3px;
+}
+
+.btn-stunt {
+  flex: 1;
+  background: rgba(18, 30, 48, 0.9);
+  border: 1px solid rgba(0, 242, 254, 0.25);
+  color: #9cb3c9;
+  padding: 4px 0;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 8px;
+  font-weight: bold;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.btn-stunt:hover {
+  background: var(--rc-cyan);
+  color: #030811;
+}
+
+/* Camera & Rec Controls */
+.cam-rec-row {
+  display: flex;
+  width: 100%;
+  gap: 4px;
+}
+
+.btn-remote {
+  background: rgba(14, 25, 42, 0.92);
+  border: 1px solid var(--rc-border);
+  color: #fff;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 5px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: center;
+}
+.btn-remote:hover {
+  background: var(--rc-cyan);
+  color: #030811;
+}
+
+/* ============================================================
+   GIMBAL PITCH THUMBWHEEL DIAL
+   ============================================================ */
+.gimbal-slider-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(8, 16, 28, 0.88);
+  border: 1px solid rgba(0, 242, 254, 0.2);
+  border-radius: 6px;
+  padding: 3px 10px;
+}
+
+.gimbal-slider-wrap input[type="range"] {
+  flex: 1;
+  max-width: 280px;
+  accent-color: var(--rc-cyan);
+  height: 4px;
+  background: rgba(0, 242, 254, 0.2);
+  border-radius: 2px;
+  outline: none;
+}
+
+/* ============================================================
+   BOTTOM ACTIONS DOCK (TAKEOFF, RTH, BEACON, EMERGENCY)
+   ============================================================ */
+.bottom-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  padding-bottom: 2px;
+}
+
+.btn-start-takeoff {
+  background: linear-gradient(135deg, #00f2fe, #00ff88) !important;
+  color: #030811 !important;
+  font-weight: 900 !important;
+  border: none !important;
+  box-shadow: 0 0 14px rgba(0, 255, 136, 0.5) !important;
+}
+.btn-start-takeoff.armed {
+  background: linear-gradient(135deg, #f59e0b, #ef4444) !important;
+  color: #fff !important;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.6) !important;
+}
+
+.btn-rth {
+  background: linear-gradient(135deg, #0284c7, #38bdf8) !important;
+  color: #030811 !important;
+  font-weight: 900 !important;
+  border: none !important;
+}
+
+.btn-lights {
+  background: rgba(14, 25, 42, 0.9) !important;
+  color: #ffd700 !important;
+}
+
+.btn-emergency {
+  background: rgba(220, 38, 38, 0.85) !important;
+  border-color: #ff334b !important;
+  color: #fff !important;
+}

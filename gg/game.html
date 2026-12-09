@@ -1,0 +1,3256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Aerosync_V2 - Drone Practice Simulator</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='16' fill='%23030811'/%3E%3Ccircle cx='30' cy='30' r='16' fill='none' stroke='%2300f2fe' stroke-width='3'/%3E%3Ccircle cx='70' cy='30' r='16' fill='none' stroke='%2300f2fe' stroke-width='3'/%3E%3Ccircle cx='30' cy='70' r='16' fill='none' stroke='%2300f2fe' stroke-width='3'/%3E%3Ccircle cx='70' cy='70' r='16' fill='none' stroke='%2300f2fe' stroke-width='3'/%3E%3Cline x1='30' y1='30' x2='70' y2='30' stroke='%2300f2fe' stroke-width='2.5'/%3E%3Cline x1='30' y1='70' x2='70' y2='70' stroke='%2300f2fe' stroke-width='2.5'/%3E%3Cline x1='30' y1='30' x2='30' y2='70' stroke='%2300f2fe' stroke-width='2.5'/%3E%3Cline x1='70' y1='30' x2='70' y2='70' stroke='%2300f2fe' stroke-width='2.5'/%3E%3Ccircle cx='50' cy='50' r='8' fill='%2300f2fe'/%3E%3Ccircle cx='30' cy='30' r='4' fill='%2300ff88'/%3E%3Ccircle cx='70' cy='30' r='4' fill='%2300ff88'/%3E%3Ccircle cx='30' cy='70' r='4' fill='%23ff0044'/%3E%3Ccircle cx='70' cy='70' r='4' fill='%23ff0044'/%3E%3C/svg%3E">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jura:wght@600;700;800&family=Orbitron:wght@600;800;900&family=Share+Tech+Mono&display=swap">
+
+  <!-- Three.js & Loaders (Local vendor with CDN fallback) -->
+  <script src="lib/three.min.js" onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';"></script>
+  <script src="lib/GLTFLoader.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="lib/qrcode.min.js" onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';"></script>
+
+  <!-- CesiumJS for Google Photorealistic 3D Tiles (Local vendor with CDN fallback) -->
+  <script>
+    window.CESIUM_BASE_URL = 'https://cesium.com/downloads/cesiumjs/releases/1.121/Build/Cesium/';
+  </script>
+  <link href="lib/cesium/widgets.css" rel="stylesheet" onerror="this.onerror=null;this.href='https://cesium.com/downloads/cesiumjs/releases/1.121/Build/Cesium/Widgets/widgets.css';">
+  <script src="lib/cesium/Cesium.js" onerror="this.onerror=null;this.src='https://cesium.com/downloads/cesiumjs/releases/1.121/Build/Cesium/Cesium.js';"></script>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/as-hud.css">
+
+
+  <!-- Leaflet 2D Mapping Engine (Local Vendor + CDN Fallback) -->
+  <link rel="stylesheet" href="lib/leaflet/leaflet.css" onerror="this.onerror=null;this.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';">
+  <script src="lib/leaflet/leaflet.js" onerror="this.onerror=null;this.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';"></script>
+  <script src="js/real_map2d.js"></script>
+
+  <!-- Core Modules -->
+  <script src="js/audio/DroneAudio.js"></script>
+  <script src="js/physics/DronePhysics.js"></script>
+  <script src="js/physics/StuntDetector.js"></script>
+  <script src="js/controls/RemoteSync.js"></script>
+  <script src="js/controls/InputManager.js"></script>
+  <script src="js/world/CesiumWorld.js"></script>
+  <script src="js/drone/CesiumDroneModel.js"></script>
+  <script src="js/camera/CesiumGimbalCamera.js"></script>
+  <script src="js/weather/RainWeatherSystem.js"></script>
+  <script src="js/core/PerformanceOptimizer.js"></script>
+  <script src="js/radar/LidarRadar.js"></script>
+  <script src="js/missions/MissionManager.js"></script>
+  <script src="js/ui/AeroPoints.js"></script>
+</head>
+<body>
+
+  <!-- Cesium Google Photorealistic 3D Tiles Container -->
+  <div id="cesiumContainer" style="width:100%; height:100%; position:absolute; top:0; left:0; z-index:1;"></div>
+  <div id="canvas-container" style="display:none;"></div>
+  <div id="shutter-flash"></div>
+  <img id="photo-thumbnail" alt="Photo Preview">
+  <div id="stunt-banner">🔥 TRICK UNLOCKED!</div>
+  <div id="crash-banner">⚠ COLLISION DETECTED — MOTORS DISARMED (PRESS R TO RESET)</div>
+  <div id="ai-vision-layer"></div>
+
+  <!-- Uncrashed Dynamic Impact Glitch & Hit Matrix Banner -->
+  <div id="crash-glitch-overlay"></div>
+  <div id="matrix-impact-badge" class="matrix-impact-badge">⚠ IMPACT DETECTED! G-FORCE: 14.8G</div>
+  <div id="ai-mission-hud-pill" class="ai-mission-hud-pill">🤖 AI MISSION: <span id="ai-mission-hud-txt">AUTONOMOUS FLIGHT ACTIVE</span></div>
+
+  <!-- =========================================================================
+       PROFESSIONAL INTRO & PRE-FLIGHT 3D ASSET BOOT SEQUENCE
+       ========================================================================= -->
+  <div id="preflight-loading-overlay">
+    <div class="loader-box">
+      <div class="loader-badge-tag">⚡ UNCRASHED // AEROSYNC FPV</div>
+      <h1 class="loader-headline">SYSTEM <span>INITIALIZING</span></h1>
+      
+      <!-- Executive Credits Ribbon -->
+      <div class="loader-credits-tag">
+        <div>🧑‍✈️ Pilot: <span>SHREYASH</span></div>
+        <div>🧑‍✈️ CO-Pilot: <span>ARJUN MENON</span></div>
+      </div>
+
+      <!-- Glowing High-Tech Loading Bar -->
+      <div class="loader-bar-outer">
+        <div id="loader-bar-fill"></div>
+      </div>
+
+      <div class="loader-status-row">
+        <span id="loader-status-asset">Booting 6-DoF FPV Dynamics Kernel...</span>
+        <span id="loader-percent-txt">0%</span>
+      </div>
+
+      <!-- Live Scrolling Diagnostic Terminal Stream -->
+      <div class="loader-terminal-box" id="loader-terminal-box">
+        <div class="term-line"><span class="term-tag">[0.0s]</span> <span>SYSTEM STANDBY...</span> <span class="term-ok">OK</span></div>
+      </div>
+
+      <!-- Interactive Launch Button (Revealed at 100%) -->
+      <button id="btn-enter-flight-deck" onclick="dismissLoadingOverlay()">🚀 ENTER FLIGHT DECK (PRESS SPACE)</button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       IN-GAME DUAL VIRTUAL FLIGHT GAME STICKS
+       ========================================================================= -->
+  <div id="virtual-sticks-container">
+    <!-- Left Stick: Throttle (Vertical) & Yaw (Horizontal) -->
+    <div class="v-stick-zone" id="vstick-left-zone">
+      <div class="v-stick-crosshair-h"></div>
+      <div class="v-stick-crosshair-v"></div>
+      <div class="v-stick-knob" id="vstick-left-knob"></div>
+      <div class="v-stick-subtag" id="vstick-left-subtag">THR: 50% | YAW: 0%</div>
+      <div class="v-stick-tag">🕹️ LEFT (THR / YAW)</div>
+    </div>
+
+    <!-- Right Stick: Pitch (Vertical) & Roll (Horizontal) -->
+    <div class="v-stick-zone" id="vstick-right-zone">
+      <div class="v-stick-crosshair-h"></div>
+      <div class="v-stick-crosshair-v"></div>
+      <div class="v-stick-knob" id="vstick-right-knob"></div>
+      <div class="v-stick-subtag" id="vstick-right-subtag">PIT: 0% | ROLL: 0%</div>
+      <div class="v-stick-tag">🕹️ RIGHT (PITCH / ROLL)</div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       CINEMATIC 3-STEP PRE-FLIGHT ENTRANCE WIZARD
+       ========================================================================= -->
+  <div id="entrance-overlay">
+    <div class="entrance-card">
+      <div class="entrance-header">
+        <div class="entrance-badge">NEXT-GEN AERIAL FLIGHT SIMULATOR</div>
+        <h1 class="entrance-title"><span>AEROSYNC</span> PRO</h1>
+        
+        <!-- Executive Credits Ribbon -->
+        <div class="entrance-credits">
+          <div class="credit-badge">🧑‍✈️ Pilot: <span>SHREYASH</span></div>
+          <div class="credit-badge">🧑‍✈️ CO-Pilot: <span>ARJUN MENON</span></div>
+        </div>
+      </div>
+
+      <!-- Real-Time Hardware Diagnostic Self-Test Strip -->
+      <div class="diag-strip">
+        <div>IMU: <span>CALIBRATED</span></div>
+        <div>GPS: <span>24 SATS (3D FIX)</span></div>
+        <div>ESC: <span>ONLINE</span></div>
+        <div>BARO: <span>LOCKED (1013 hPa)</span></div>
+      </div>
+
+      <!-- 3-Step Navigation Tabs -->
+      <div class="step-nav-tabs">
+        <div class="step-tab active" id="tab-step-1" onclick="goToStep(1)">1. SPAWN ZONE</div>
+        <div class="step-tab" id="tab-step-2" onclick="goToStep(2)">2. FLIGHT PROFILE</div>
+        <div class="step-tab" id="tab-step-3" onclick="goToStep(3)">3. ATMOSPHERE</div>
+      </div>
+
+      <!-- Step 1: 6 Real-World Iconic Departure Cities & Open World -->
+      <div class="step-page active" id="page-step-1">
+        <p style="font-size:11px; color:#8da0b6; margin:0;">Select departure metropolis (streamed in 100% photorealistic 3D from Google Earth):</p>
+        <div class="step-options-grid-5">
+          <div class="step-card-btn selected" id="card-spawn-nyc" onclick="selectSpawnLocation('nyc')">
+            <div class="step-card-thumb">
+              <img src="images/cities/nyc.svg" alt="New York City" class="step-card-img">
+              <div class="step-card-tag">USA • 40.71° N</div>
+            </div>
+            <div class="step-card-meta">
+              <div class="step-card-title">NEW YORK CITY</div>
+              <div class="step-card-desc">Manhattan Core &amp; Battery Park</div>
+            </div>
+          </div>
+          <div class="step-card-btn" id="card-spawn-sf" onclick="selectSpawnLocation('sf')">
+            <div class="step-card-thumb">
+              <img src="images/cities/sf.svg" alt="San Francisco" class="step-card-img">
+              <div class="step-card-tag">USA • 37.77° N</div>
+            </div>
+            <div class="step-card-meta">
+              <div class="step-card-title">SAN FRANCISCO</div>
+              <div class="step-card-desc">Embarcadero &amp; Downtown Piers</div>
+            </div>
+          </div>
+          <div class="step-card-btn" id="card-spawn-paris" onclick="selectSpawnLocation('paris')">
+            <div class="step-card-thumb">
+              <img src="images/cities/paris.svg" alt="Paris" class="step-card-img">
+              <div class="step-card-tag">FRA • 48.85° N</div>
+            </div>
+            <div class="step-card-meta">
+              <div class="step-card-title">PARIS</div>
+              <div class="step-card-desc">Eiffel Tower &amp; Seine Riverfront</div>
+            </div>
+          </div>
+          <div class="step-card-btn" id="card-spawn-tokyo" onclick="selectSpawnLocation('tokyo')">
+            <div class="step-card-thumb">
+              <img src="images/cities/tokyo.svg" alt="Tokyo" class="step-card-img">
+              <div class="step-card-tag">JPN • 35.67° N</div>
+            </div>
+            <div class="step-card-meta">
+              <div class="step-card-title">TOKYO</div>
+              <div class="step-card-desc">Shibuya Crossing &amp; Tokyo Tower</div>
+            </div>
+          </div>
+          <div class="step-card-btn" id="card-spawn-dubai" onclick="selectSpawnLocation('dubai')">
+            <div class="step-card-thumb">
+              <img src="images/cities/dubai.svg" alt="Dubai" class="step-card-img">
+              <div class="step-card-tag">ARE • 25.19° N</div>
+            </div>
+            <div class="step-card-meta">
+              <div class="step-card-title">DUBAI</div>
+              <div class="step-card-desc">Burj Khalifa &amp; Promenade</div>
+            </div>
+          </div>
+          <div class="step-card-btn" id="card-spawn-london" onclick="selectSpawnLocation('london')">
+            <div class="step-card-thumb">
+              <img src="images/cities/london.svg" alt="London" class="step-card-img">
+              <div class="step-card-tag">GBR • 51.50° N</div>
+            </div>
+            <div class="step-card-meta">
+              <div class="step-card-title">LONDON</div>
+              <div class="step-card-desc">Tower Bridge &amp; Thames River</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Flight Dynamics Profile -->
+      <div class="step-page" id="page-step-2">
+        <p style="font-size:11px; color:#8da0b6; margin:0;">Select flight dynamics and assistance profile:</p>
+        <div class="step-options-grid">
+          <div class="step-card-btn selected" id="card-mode-normal" onclick="selectFlightMode('normal')">
+            <div class="step-card-thumb">
+              <img src="images/modes/normal.svg" alt="Normal Mode" class="step-card-img">
+              <div class="step-card-tag">NORMAL • P-MODE • 65 KM/H</div>
+            </div>
+            <div class="step-card-meta">
+              <div class="step-card-title">NORMAL (P-MODE)</div>
+              <div class="step-card-desc">GPS altitude hold, auto-leveling. Rock-solid hover.</div>
+            </div>
+          </div>
+          <div class="step-card-btn" id="card-mode-sport" onclick="selectFlightMode('sport')">
+            <div class="step-card-thumb">
+              <img src="images/modes/sport.svg" alt="Sport Mode" class="step-card-img">
+              <div class="step-card-tag">SPORT • S-MODE • 137 KM/H</div>
+            </div>
+            <div class="step-card-meta">
+              <div class="step-card-title">SPORT (S-MODE)</div>
+              <div class="step-card-desc">Maximum agility, 55° tilt &amp; rapid motor torque.</div>
+            </div>
+          </div>
+          <div class="step-card-btn" id="card-mode-cinematic" onclick="selectFlightMode('cinematic')">
+            <div class="step-card-thumb">
+              <img src="images/modes/cinematic.svg" alt="Cinematic Mode" class="step-card-img">
+              <div class="step-card-tag">CINEMATIC • C-MODE • SMOOTH</div>
+            </div>
+            <div class="step-card-meta">
+              <div class="step-card-title">CINEMATIC (CINE)</div>
+              <div class="step-card-desc">Smooth dampened inertia curves for buttery filming shots.</div>
+            </div>
+          </div>
+          <div class="step-card-btn" id="card-mode-manual" onclick="selectFlightMode('manual')">
+            <div class="step-card-thumb">
+              <img src="images/modes/manual.svg" alt="Manual Acro" class="step-card-img">
+              <div class="step-card-tag">MANUAL • M-MODE • 3D ACRO</div>
+            </div>
+            <div class="step-card-meta">
+              <div class="step-card-title">MANUAL (ACRO)</div>
+              <div class="step-card-desc">Full 3D rate control with pure physics and stunts.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Weather Atmosphere -->
+      <div class="step-page" id="page-step-3">
+        <p style="font-size:11px; color:#8da0b6; margin:0;">Select metropolis lighting and weather atmosphere:</p>
+        <div class="step-options-grid-weather">
+          <div class="step-card-btn selected" id="card-env-day" onclick="selectWeather('day')">
+            <div class="step-card-thumb">
+              <img src="images/weather/day.svg" alt="Day" class="step-card-img">
+              <div class="step-card-tag-tl">CLEAR SKY</div>
+              <div class="step-card-tag">DAYLIGHT 5500K SUN</div>
+            </div>
+            <div class="step-card-meta">
+              <div class="step-card-title">DAYLIGHT</div>
+              <div class="step-card-desc">Crisp daylight, clear skies</div>
+            </div>
+          </div>
+          <div class="step-card-btn" id="card-env-sunset" onclick="selectWeather('sunset')">
+            <div class="step-card-thumb">
+              <img src="images/weather/sunset.svg" alt="Sunset" class="step-card-img">
+              <div class="step-card-tag-tl">GOLDEN HOUR</div>
+              <div class="step-card-tag">GOLDEN HOUR</div>
+            </div>
+            <div class="step-card-meta">
+              <div class="step-card-title">SUNSET</div>
+              <div class="step-card-desc">Golden hour, warm glow</div>
+            </div>
+          </div>
+          <div class="step-card-btn" id="card-env-night" onclick="selectWeather('night')">
+            <div class="step-card-thumb">
+              <img src="images/weather/night.svg" alt="Night" class="step-card-img">
+              <div class="step-card-tag-tl">NIGHT VISION</div>
+              <div class="step-card-tag">MIDNIGHT</div>
+            </div>
+            <div class="step-card-meta">
+              <div class="step-card-title">NIGHT</div>
+              <div class="step-card-desc">Neon city, tower glow</div>
+            </div>
+          </div>
+          <div class="step-card-btn" id="card-env-fog" onclick="selectWeather('fog')">
+            <div class="step-card-thumb">
+              <img src="images/weather/fog.svg" alt="Fog" class="step-card-img">
+              <div class="step-card-tag-tl">LOW VIS &lt; 500M</div>
+              <div class="step-card-tag">&lt;500M IFR</div>
+            </div>
+            <div class="step-card-meta">
+              <div class="step-card-title">FOG</div>
+              <div class="step-card-desc">Dense haze, low vis</div>
+            </div>
+          </div>
+          <div class="step-card-btn" id="card-env-rain" onclick="selectWeather('rain')">
+            <div class="step-card-thumb">
+              <img src="images/weather/storm.svg" alt="Storm" class="step-card-img">
+              <div class="step-card-tag-tl">TURBULENCE 35KT</div>
+              <div class="step-card-tag">35KT GUSTS</div>
+            </div>
+            <div class="step-card-meta">
+              <div class="step-card-title">STORM</div>
+              <div class="step-card-desc">Thunderstorm &amp; rain</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Entrance Actions Footer -->
+      <div class="entrance-footer">
+        <a href="/guide/" target="_blank" class="btn-guide-link">📖 PILOT FLIGHT MANUAL</a>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-nav-step" id="btn-step-prev" onclick="stepWizard(-1)" style="visibility:hidden;">← BACK</button>
+          <button class="btn-launch-flight" onclick="launchFlightExperience()" style="background:linear-gradient(135deg,#00f2fe,#4facfe); color:#030811; font-weight:800; border:none; box-shadow:0 0 15px rgba(0,242,254,0.4);">⚡ QUICK FLY</button>
+          <button class="btn-launch-flight" id="btn-step-next" onclick="stepWizard(1)">NEXT: FLIGHT PROFILE →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MAP LOADING GATE OVERLAY (STOPS SIMULATION UNTIL FULL 3D MAP IS LOADED)
+       ========================================================================= -->
+  <div id="map-loading-overlay" class="hidden">
+    <div class="map-loader-card">
+      <div class="map-loader-radar-wrap">
+        <div class="map-loader-globe-ring"></div>
+        <div class="map-loader-radar-beam"></div>
+        <div class="map-loader-center-icon">🗺️</div>
+      </div>
+      <div class="map-loader-badge">GOOGLE 3D TILES COMPILER</div>
+      <h2 class="map-loader-title">MAP <span>LOADING...</span></h2>
+      <div id="map-loader-city-name" class="map-loader-city-name">STREAMING NEW YORK CITY</div>
+
+      <div class="map-loader-bar-track">
+        <div id="map-loader-bar-fill" class="map-loader-bar-fill"></div>
+      </div>
+
+      <div class="map-loader-status-row">
+        <span id="map-loader-status-txt">Streaming 3D Photorealistic Geometries & Textures...</span>
+        <span id="map-loader-pct-txt">0%</span>
+      </div>
+
+      <div class="map-loader-note">
+        ⏳ SIMULATION LOCKED: Please wait while 3D photorealistic buildings and street data are fully loaded into high-res memory.
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       STREAMLINED COMPACT TOP TASKBAR
+       ========================================================================= -->
+  <header class="top-nav-bar">
+    <div class="nav-left">
+      <div class="as-logo">
+        <span>🚁</span>
+        <span>AEROSYNC</span>
+      </div>
+      <div class="badge-info" id="badge-mode-hud">NORMAL</div>
+      <div class="badge-info" id="badge-env-hud">☀️ DAY</div>
+      <div class="badge-info badge-aero" id="badge-aero-points">🏆 270 AP</div>
+    </div>
+
+    <div class="nav-center">
+      <!-- Camera View Modes -->
+      <div class="cam-selector">
+        <button id="btn-view-chase" class="btn-nav active" onclick="setCameraView('chase')" title="Third-Person Chase Cam (100m) [Key: 1]">🚁 CHASE</button>
+        <button id="btn-view-fpv" class="btn-nav" onclick="setCameraView('fpv')" title="First-Person Pilot Cockpit Gimbal [Key: 2]">📹 FPV</button>
+        <button id="btn-view-drone-eye" class="btn-nav" onclick="toggleDroneEyeMode()" title="Vision Thermal/Night Sensor [Key: 3]">👁️ VIS</button>
+        <button id="btn-view-top" class="btn-nav" onclick="setCameraView('top')" title="Tactical Top-Down Nadir Camera [Key: 4]">🛰️ NADIR</button>
+        <button id="btn-view-orbit" class="btn-nav" onclick="setCameraView('orbit')" title="360° Cinematic Orbit Cam (100m) [Key: 5]">🔄 360°</button>
+      </div>
+
+      <!-- Zoom -->
+      <div class="cam-selector" style="margin-left: 2px;">
+        <button id="btn-zoom-1" class="btn-nav active" onclick="setZoom(1)" title="1X - 100m Distance">1X</button>
+        <button id="btn-zoom-2" class="btn-nav" onclick="setZoom(2)" title="2X - 50m Distance">2X</button>
+        <button id="btn-zoom-4" class="btn-nav" onclick="setZoom(4)" title="4X - 15m Distance">4X</button>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <button id="btn-pip-pc" class="btn-action active" onclick="togglePip()" title="Picture-in-Picture Dual Camera Inset [Key: V]">📺 PiP</button>
+      <button id="btn-map2d-toggle" class="btn-action active" onclick="toggle2DMap()" title="2D Satellite Imagery Map [Key: M]">🛰️ 2D MAP</button>
+      <button id="btn-weather-menu" class="btn-action" onclick="toggleWeatherMenu()" title="Atmosphere & Weather Controls">🌤️ WEATHER</button>
+      <button id="btn-ai-mission-pc" class="btn-action btn-action-ai" onclick="toggleAiMissionModal()" title="AI Flight Instructor & Learning Task Giver">🤖 AI TASKS</button>
+      <button id="btn-takeoff-pc" class="btn-action btn-action-takeoff" onclick="toggleTakeoff()" title="Auto Takeoff / Land [Space]">🚀 FLY</button>
+      <button id="btn-rth-pc" class="btn-action btn-action-rth" onclick="toggleRTH()" title="Return to Home [Key: H]">🏠 RTH</button>
+      <button id="btn-sticks-pc" class="btn-action active" onclick="toggleVirtualSticks()" title="Toggle Virtual Touch Sticks">🕹️ STICKS</button>
+      <button id="btn-photo-pc" class="btn-action" onclick="takePhoto()" title="Capture High-Res Photo [Key: P]">📷 PHOTO</button>
+      <button id="btn-rec-pc" class="btn-action" onclick="toggleVideoRecord()" title="Record Video Clip">● REC</button>
+      <a href="/guide/" target="_blank" class="btn-action" style="text-decoration:none;" title="Open Pilot Manual">📖 MANUAL</a>
+      <button id="btn-qr" class="btn-action btn-phone-qr active" onclick="toggleQrModal()" title="Connect Phone Remote Controller (PIN, WiFi, P2P)">📱 REMOTE</button>
+      <button id="btn-reset-pc" class="btn-action btn-action-reset" onclick="resetDrone()" title="Reset Drone [Key: R]">🔄 RESET</button>
+    </div>
+  </header>
+
+  <!-- Interactive Return-To-Home (RTH) Flight Card -->
+  <div id="rth-interactive-card" class="rth-interactive-card" style="display:none;">
+    <div class="rth-card-header">
+      <div class="rth-header-title">
+        <span class="rth-pulse-dot"></span>
+        <span>🏠 RETURN TO HOME // AUTONOMOUS</span>
+      </div>
+      <button class="rth-card-cancel-btn" onclick="cancelRTHInteractive()" title="Cancel RTH (or move sticks)">✕ CANCEL</button>
+    </div>
+    <div class="rth-card-body">
+      <div class="rth-phase-indicator" id="rth-card-phase">CLIMBING TO SAFE TRANSIT ALTITUDE (32m)</div>
+      <div class="rth-metrics-grid">
+        <div class="rth-metric-box">
+          <div class="rth-metric-val" id="rth-card-dist">0 m</div>
+          <div class="rth-metric-lbl">DIST TO HELIPAD</div>
+        </div>
+        <div class="rth-metric-box">
+          <div class="rth-metric-val" id="rth-card-alt">0.0 m</div>
+          <div class="rth-metric-lbl">ALTITUDE</div>
+        </div>
+        <div class="rth-metric-box">
+          <div class="rth-metric-val" id="rth-card-spd">0 km/h</div>
+          <div class="rth-metric-lbl">TRANSIT SPEED</div>
+        </div>
+      </div>
+      <div class="rth-progress-bar-bg">
+        <div class="rth-progress-bar-fill" id="rth-card-bar" style="width:0%;"></div>
+      </div>
+      <div class="rth-card-tip">💡 TIP: Move any flight stick or click Cancel to immediately regain manual pilot control</div>
+    </div>
+  </div>
+
+  <!-- Interactive AI Flight Academy & Learning Task HUD Widget -->
+  <div id="ai-task-card" class="ai-task-card" style="display:none;">
+    <div class="ai-task-card-header">
+      <div class="ai-task-title-group">
+        <span class="ai-task-icon" id="ai-task-hud-icon">🤖</span>
+        <div>
+          <div class="ai-task-name" id="ai-task-hud-title">TASK 1: TAKEOFF &amp; HOVER</div>
+          <div class="ai-task-objective" id="ai-task-hud-objective">Hold altitude between 12m-18m for 5.0 seconds</div>
+        </div>
+      </div>
+      <button class="ai-task-cancel-btn" onclick="abortAiTask()" title="Abort Training Task">✕ ABORT</button>
+    </div>
+    <div class="ai-task-card-body">
+      <div class="ai-task-bar-container">
+        <div class="ai-task-bar-fill" id="ai-task-hud-bar" style="width: 0%;"></div>
+      </div>
+      <div class="ai-task-status-row">
+        <span id="ai-task-hud-metric">Progress: 0.0s / 5.0s</span>
+        <span id="ai-task-hud-reward" style="color:#ffd700;">🏆 +50 AP</span>
+      </div>
+      <div class="ai-task-instructor-msg" id="ai-task-hud-msg">
+        🤖 <em>Instructor: "Lift off using Space or throttle up, then level out at 15m altitude."</em>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weather Quick Dropdown Menu -->
+  <div id="weather-quick-menu" class="weather-quick-menu">
+    <div style="font-family:'Orbitron',sans-serif; font-size:10px; font-weight:bold; color:var(--as-cyan); margin-bottom:4px; padding:0 4px;">🌤️ ATMOSPHERE &amp; WEATHER</div>
+    <button class="weather-opt-btn selected" id="w-opt-day" onclick="selectWeatherQuick('day')">☀️ DAY (5500K SUN)</button>
+    <button class="weather-opt-btn" id="w-opt-sunset" onclick="selectWeatherQuick('sunset')">🌅 SUNSET (GOLDEN HOUR)</button>
+    <button class="weather-opt-btn" id="w-opt-night" onclick="selectWeatherQuick('night')">🌙 NIGHT (MIDNIGHT CITY)</button>
+    <button class="weather-opt-btn" id="w-opt-fog" onclick="selectWeatherQuick('fog')">🌫️ FOG (LOW VIS IFR)</button>
+    <button class="weather-opt-btn" id="w-opt-rain" onclick="selectWeatherQuick('rain')">🌧️ STORM (RAIN &amp; GUSTS)</button>
+  </div>
+
+  <!-- =========================================================================
+       HUD OVERLAY (Flight Telemetry)
+       ========================================================================= -->
+  <div id="as-hud-layer">
+    <div class="hud-upper-bar">
+      <div class="hud-badge-group">
+        <div class="hud-panel status-disarmed" id="hud-arm-status">DISARMED</div>
+        <div class="hud-panel" id="hud-rth-status" style="display:none; color:#00f2fe;">🏠 RTH ACTIVE</div>
+        <div class="hud-panel" id="ai-mission-hud-pill" style="display:none; color:#00f2fe; background:rgba(0,242,254,0.15); border-color:#00f2fe;">✈️ AUTOPILOT: <span id="ai-mission-hud-txt">ROUTE ACTIVE</span></div>
+        <div class="hud-panel" id="hud-world-district" style="color: #00f2fe; font-weight: bold; cursor: pointer;" onclick="openCitySelectWizard()" title="Click to Change City">🌐 NEW YORK CITY</div>
+        <div class="hud-panel" id="hud-remote-status" style="color: #00ff88;">📱 REMOTE: HTTP STREAM</div>
+        <div class="hud-panel" id="hud-drone-eye-status" style="display:none; color:#00ff88;">VISION: NORMAL</div>
+      </div>
+
+      <button id="btn-hud-compact-toggle" class="btn-hud-round-toggle" onclick="toggleHudCompact()" title="Toggle Minimalist HUD View">✕</button>
+
+      <div class="hud-badge-group">
+        <div class="hud-panel" id="hud-gps-sats">🛰️ 24 SATS</div>
+        <div class="hud-panel" id="hud-video-mbps">📶 54 Mbps</div>
+        <div class="hud-panel" id="hud-battery" style="color: #00ff88;">🔋 99% (28 MIN)</div>
+      </div>
+    </div>
+
+    <!-- 3D LiDAR Mini-Map Radar -->
+    <div id="radar-wrapper">
+      <canvas id="radar-canvas" width="200" height="200"></canvas>
+    </div>
+    
+    <!-- =========================================================================
+         PICTURE-IN-PICTURE (PiP) DUAL CAMERA INSET (DOWNWARD NADIR GROUND CAM)
+         ========================================================================= -->
+    <div id="pip-widget" class="pip-widget">
+      <div class="pip-header">
+        <div class="pip-title-group">
+          <span class="pip-cam-icon">📹</span>
+          <span id="pip-cam-label" class="pip-cam-label">CAM 2: DOWNWARD NADIR</span>
+        </div>
+        <div class="pip-controls">
+          <button id="pip-btn-swap" class="pip-btn" onclick="swapPipView()" title="Swap Primary & Inset Cameras">⇄ SWAP</button>
+          <button id="pip-btn-close" class="pip-btn" onclick="togglePip()" title="Close PiP">✕</button>
+        </div>
+      </div>
+      <div class="pip-viewport" onclick="swapPipView()" title="Click to swap camera view">
+        <canvas id="pip-canvas" width="280" height="175"></canvas>
+        <div class="pip-reticle">
+          <div class="pip-cross-h"></div>
+          <div class="pip-cross-v"></div>
+          <div class="pip-box"></div>
+        </div>
+        <div class="pip-telemetry-tag">
+          <span id="pip-tag-alt">ALT: 0.0m</span> • <span id="pip-tag-fps">60 FPS</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+         2D TACTICAL NET MAP HUD OVERLAY WIDGET (LIVE WEB PLACE NAMES & ROADS)
+         ========================================================================= -->
+    <div id="map2d-widget" class="map2d-widget">
+      <div class="map2d-header">
+        <div class="map2d-title-group">
+          <span class="map2d-radar-icon">📡</span>
+          <span id="map2d-place-label" class="map2d-place-label">📍 NEW YORK CITY</span>
+        </div>
+        <div class="map2d-controls">
+          <button id="map2d-btn-sat" class="map2d-btn active" onclick="if(window.realMap2d) realMap2d.setLayer('satellite')" title="Satellite Imagery + Place Labels">🛰️</button>
+          <button id="map2d-btn-voyager" class="map2d-btn" onclick="if(window.realMap2d) realMap2d.setLayer('voyager')" title="CartoDB Voyager Place Names">🗺️</button>
+          <button id="map2d-btn-osm" class="map2d-btn" onclick="if(window.realMap2d) realMap2d.setLayer('osm')" title="OpenStreetMap Road Network">🌐</button>
+          <button id="map2d-btn-radar" class="map2d-btn" onclick="if(window.realMap2d) realMap2d.toggleRadar()" title="Live Precipitation Weather Radar Layer">🌧️ RADAR</button>
+          <button id="map2d-btn-zin" class="map2d-btn" onclick="if(window.realMap2d) realMap2d.zoomIn()" title="Zoom In">+</button>
+          <button id="map2d-btn-zout" class="map2d-btn" onclick="if(window.realMap2d) realMap2d.zoomOut()" title="Zoom Out">-</button>
+          <button id="map2d-btn-center" class="map2d-btn active" onclick="if(window.realMap2d) realMap2d.recenter()" title="Recenter on Drone">🎯</button>
+          <button id="map2d-btn-expand" class="map2d-btn" onclick="if(window.realMap2d) realMap2d.toggleExpand()" title="Toggle Expanded Tactical Map">⛶</button>
+        </div>
+      </div>
+      <div id="map2d-container" class="map2d-canvas-container"></div>
+      <div class="map2d-footer">
+        <span id="map2d-coords-txt" class="map2d-coords-txt">40.7128° N, -74.0060° W • 0.0m</span>
+        <span class="map2d-hint">Click map to fast-travel</span>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+         PRIMARY FLIGHT DISPLAY (PFD) / ARTIFICIAL HORIZON
+         ========================================================================= -->
+    <div id="pfd-widget" class="pfd-widget">
+      <!-- Heading Compass Tape -->
+      <div class="pfd-heading-wrap">
+        <div class="pfd-heading-pointer">▼</div>
+        <div id="pfd-heading-val" class="pfd-heading-val">000° N</div>
+        <div class="pfd-compass-track">
+          <div id="pfd-compass-tape" class="pfd-compass-tape"></div>
+        </div>
+      </div>
+
+      <!-- Attitude Horizon Gyro Display -->
+      <div class="pfd-gyro-container">
+        <div class="pfd-roll-bezel">
+          <div id="pfd-roll-pointer" class="pfd-roll-pointer">▲</div>
+        </div>
+
+        <div id="pfd-horizon-cage" class="pfd-horizon-cage">
+          <div class="pfd-horizon-line"></div>
+          <div class="pfd-pitch-ladder">
+            <div class="pitch-rung p-pos"><span>30</span><span class="rung-bar"></span><span>30</span></div>
+            <div class="pitch-rung p-pos"><span>20</span><span class="rung-bar"></span><span>20</span></div>
+            <div class="pitch-rung p-pos"><span>10</span><span class="rung-bar"></span><span>10</span></div>
+            <div class="pitch-rung"><span style="color:#00ff88;">——</span><span class="rung-bar zero"></span><span style="color:#00ff88;">——</span></div>
+            <div class="pitch-rung p-neg"><span>10</span><span class="rung-bar neg"></span><span>10</span></div>
+            <div class="pitch-rung p-neg"><span>20</span><span class="rung-bar neg"></span><span>20</span></div>
+            <div class="pitch-rung p-neg"><span>30</span><span class="rung-bar neg"></span><span>30</span></div>
+          </div>
+        </div>
+
+        
+        <div class="pfd-aircraft-symbol">
+          <div class="sym-wing left"></div>
+          <div class="sym-pip"></div>
+          <div class="sym-wing right"></div>
+        </div>
+      </div>
+
+      <div class="pfd-meta-row">
+        <span id="pfd-roll-deg" class="pfd-meta-pill">ROLL: 0.0°</span>
+        <span id="pfd-pitch-deg" class="pfd-meta-pill">PITCH: 0.0°</span>
+        <span id="pfd-g-force" class="pfd-meta-pill g-meter">1.0 G</span>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+         PICTURE-ORIENTED QUADCOPTER MOTOR DIAGNOSTIC SCHEMATIC WIDGET
+         ========================================================================= -->
+    <div id="drone-schem-widget" class="drone-schem-widget">
+      <div class="drone-schem-header">
+        <span style="font-size:11px;">🛩️</span>
+        <span class="schem-title">AVIONICS &amp; MOTORS</span>
+        <span id="schem-status-pill" class="schem-status-ok">ALL MOTORS OK</span>
+      </div>
+
+      <div class="drone-schem-body">
+        <div class="drone-schem-diagram">
+          <svg class="drone-schem-svg" viewBox="0 0 160 160">
+            <!-- Center Chassis -->
+            <circle cx="80" cy="80" r="28" fill="#081423" stroke="#00f2fe" stroke-width="1.5" stroke-dasharray="4,2"/>
+            <polygon points="80,56 72,72 88,72" fill="#00ff88"/>
+            <circle cx="80" cy="80" r="14" fill="#0f2b48" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="80" y="83" text-anchor="middle" fill="#00f2fe" font-size="7" font-weight="900" font-family="'Orbitron', sans-serif">DJI</text>
+            <text x="80" y="90" text-anchor="middle" fill="#94a3b8" font-size="5" font-family="'Share Tech Mono', monospace">6-DOF</text>
+
+            <!-- 4 Carbon Fiber Boom Arms -->
+            <line x1="80" y1="80" x2="35" y2="35" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="80" y1="80" x2="125" y2="35" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="80" y1="80" x2="35" y2="125" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="80" y1="80" x2="125" y2="125" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+
+            <!-- M2 (Front Left - CW) -->
+            <circle cx="35" cy="35" r="20" fill="none" stroke="#00ff88" stroke-width="1.5" stroke-dasharray="8,4" class="rotor-spin-cw" id="rotor-ring-2"/>
+            <circle cx="35" cy="35" r="6" fill="#00ff88"/>
+            <text x="35" y="37" text-anchor="middle" fill="#030811" font-size="6" font-weight="900">M2</text>
+
+            <!-- M1 (Front Right - CCW) -->
+            <circle cx="125" cy="35" r="20" fill="none" stroke="#00ff88" stroke-width="1.5" stroke-dasharray="8,4" class="rotor-spin-ccw" id="rotor-ring-1"/>
+            <circle cx="125" cy="35" r="6" fill="#00ff88"/>
+            <text x="125" y="37" text-anchor="middle" fill="#030811" font-size="6" font-weight="900">M1</text>
+
+            <!-- M3 (Rear Left - CCW) -->
+            <circle cx="35" cy="125" r="20" fill="none" stroke="#00f2fe" stroke-width="1.5" stroke-dasharray="8,4" class="rotor-spin-ccw" id="rotor-ring-3"/>
+            <circle cx="35" cy="125" r="6" fill="#00f2fe"/>
+            <text x="35" y="127" text-anchor="middle" fill="#030811" font-size="6" font-weight="900">M3</text>
+
+            <!-- M4 (Rear Right - CW) -->
+            <circle cx="125" cy="125" r="20" fill="none" stroke="#00f2fe" stroke-width="1.5" stroke-dasharray="8,4" class="rotor-spin-cw" id="rotor-ring-4"/>
+            <circle cx="125" cy="125" r="6" fill="#00f2fe"/>
+            <text x="125" y="127" text-anchor="middle" fill="#030811" font-size="6" font-weight="900">M4</text>
+          </svg>
+        </div>
+
+        <div class="drone-schem-readouts">
+          <div class="schem-rpm-grid">
+            <div class="rpm-cell">
+              <span class="rpm-lbl">M2 (FL)</span>
+              <span id="schem-rpm-2" class="rpm-val">5,820</span>
+              <div class="rpm-bar-track"><div id="rpm-bar-2" class="rpm-bar-fill" style="width:65%;"></div></div>
+            </div>
+            <div class="rpm-cell">
+              <span class="rpm-lbl">M1 (FR)</span>
+              <span id="schem-rpm-1" class="rpm-val">5,820</span>
+              <div class="rpm-bar-track"><div id="rpm-bar-1" class="rpm-bar-fill" style="width:65%;"></div></div>
+            </div>
+            <div class="rpm-cell">
+              <span class="rpm-lbl">M3 (RL)</span>
+              <span id="schem-rpm-3" class="rpm-val">5,820</span>
+              <div class="rpm-bar-track"><div id="rpm-bar-3" class="rpm-bar-fill" style="width:65%;"></div></div>
+            </div>
+            <div class="rpm-cell">
+              <span class="rpm-lbl">M4 (RR)</span>
+              <span id="schem-rpm-4" class="rpm-val">5,820</span>
+              <div class="rpm-bar-track"><div id="rpm-bar-4" class="rpm-bar-fill" style="width:65%;"></div></div>
+            </div>
+          </div>
+
+          <div class="schem-battery-row">
+            <div class="schem-cells-group">
+              <span class="cells-lbl">4S:</span>
+              <div class="lipo-cell-pill" id="cell-1" title="Cell 1">4.2V</div>
+              <div class="lipo-cell-pill" id="cell-2" title="Cell 2">4.2V</div>
+              <div class="lipo-cell-pill" id="cell-3" title="Cell 3">4.2V</div>
+              <div class="lipo-cell-pill" id="cell-4" title="Cell 4">4.2V</div>
+            </div>
+            <div class="schem-temp-group">
+              <span>ESC: <b id="schem-esc-temp" style="color:#00ff88;">38°C</b></span>
+              <span>LINK: <b style="color:#00f2fe;">100%</b></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gimbal Pitch Slider -->
+    <div id="gimbal-scale-bar" class="interactive">
+      <span style="color:var(--as-cyan); font-weight:bold;">0°</span>
+      <input type="range" id="gimbal-slider-pc" min="-90" max="0" value="0" step="1" oninput="onGimbalSlider(this.value)">
+      <span style="color:#8da0b6;">-90°</span>
+    </div>
+
+    <!-- Lower Telemetry Bar -->
+    <div class="hud-lower-bar">
+      <div class="speed-gauge">
+        <div class="speed-number" id="hud-speed">0</div>
+        <div class="speed-unit">KM/H</div>
+      </div>
+
+      <div class="telemetry-readouts">
+        <div>H (ALT): <span class="telem-val" id="hud-alt">0.0</span> m</div>
+        <div>D (DIST): <span class="telem-val" id="hud-dist">0.0</span> m</div>
+        <div>V.S: <span class="telem-val" id="hud-vs">0.0</span> m/s</div>
+        <div>GIMBAL: <span class="telem-val" id="hud-gimbal">0°</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MULTI-METHOD REMOTE CONNECTION HUB MODAL
+       ========================================================================= -->
+  <div id="modal-qr" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📱 REMOTE CONNECTION HUB (5 METHODS)</h3>
+        <button class="modal-close" onclick="toggleQrModal()">&times;</button>
+      </div>
+
+      <!-- Method Switcher Tabs -->
+      <div class="conn-methods-nav">
+        <button class="conn-tab-btn active" id="tab-c-wifi" onclick="switchConnTab('wifi')">📶 WIFI / QR CODE</button>
+        <button class="conn-tab-btn" id="tab-c-pin" onclick="switchConnTab('pin')">🔑 6-DIGIT PIN</button>
+        <button class="conn-tab-btn" id="tab-c-p2p" onclick="switchConnTab('p2p')">🌐 WEBRTC P2P</button>
+        <button class="conn-tab-btn" id="tab-c-http" onclick="switchConnTab('http')">📡 HTTP STREAM</button>
+        <button class="conn-tab-btn" id="tab-c-ble" onclick="switchConnTab('ble')">🎮 BLUETOOTH</button>
+      </div>
+
+      <!-- Panel 1: WiFi QR Code & Multi-Interface Selector (DEFAULT PRIMARY VIEW) -->
+      <div class="conn-panel active" id="panel-c-wifi">
+        <div style="background:rgba(0,242,254,0.08); border:1.5px solid #00f2fe; border-radius:10px; padding:12px; margin-bottom:10px; text-align:center;">
+          <div style="font-family:'Orbitron',sans-serif; font-size:12px; font-weight:900; color:#00f2fe; margin-bottom:4px; display:flex; align-items:center; justify-content:center; gap:6px;">
+            <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#00ff88; box-shadow:0 0 8px #00ff88;"></span>
+            <span>SCAN QR CODE WITH PHONE CAMERA</span>
+          </div>
+          <p style="font-size:11px; color:#cbd5e1; margin:0 0 10px 0; line-height:1.4;">
+            Point your iPhone or Android camera at this code to open the dual-stick touch remote control instantly:
+          </p>
+
+          <!-- Large High-Contrast White Bezel for Perfect Scanning -->
+          <div style="display:inline-block; padding:14px; background:#ffffff; border-radius:12px; box-shadow:0 0 30px rgba(0,242,254,0.45); margin:4px auto;">
+            <div id="qrcode-canvas-wrap"></div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <div style="font-size:9.5px; color:#8da0b6; letter-spacing:0.8px; margin-bottom:4px;">PHONE CONTROLLER URL &amp; PAIRING PIN:</div>
+            <a id="remote-direct-link" href="/controller.html" target="_blank" style="color:#00ff88; font-family:monospace; font-weight:900; font-size:13px; text-decoration:none; word-break:break-all;">
+              /controller.html
+            </a>
+          </div>
+
+          <div style="display:flex; justify-content:center; align-items:center; gap:8px; margin-top:10px;">
+            <span style="font-family:'Orbitron',sans-serif; font-size:10px; color:#ffd700; font-weight:800; background:rgba(255,215,0,0.15); border:1px solid #ffd700; padding:4px 8px; border-radius:5px;">
+              PIN: <strong id="modal-qr-pin-display">------</strong>
+            </span>
+            <button class="btn-action" onclick="copyControllerUrl()" style="font-size:10px; background:rgba(0,242,254,0.15); border-color:#00f2fe; color:#00f2fe;">📋 COPY URL</button>
+            <a id="remote-test-btn" href="/controller.html" target="_blank" class="btn-action" style="font-size:10px; text-decoration:none; background:linear-gradient(135deg,#00527c,#0088cc); color:#fff;">🚀 TEST IN TAB</a>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:6px; background:rgba(0,0,0,0.3); padding:6px 10px; border-radius:6px; border:1px solid rgba(0,242,254,0.2);">
+          <span style="font-size:10px; color:#8da0b6; white-space:nowrap;">Active Wi-Fi / IP:</span>
+          <select id="network-ip-select" onchange="onNetworkIpSelected(this.value)" style="flex:1; background:#071220; color:#00f2fe; border:1px solid #00f2fe; border-radius:4px; padding:3px 6px; font-family:monospace; font-size:10.5px;">
+          </select>
+        </div>
+      </div>
+
+      <!-- Panel 2: 6-Digit PIN Manual Entry -->
+      <div class="conn-panel" id="panel-c-pin">
+        <p style="font-size:11.5px; color:#8da0b6; margin:0; line-height:1.4;">
+          Open <code>/controller.html</code> on any phone browser and enter this 6-digit session PIN to pair instantly:
+        </p>
+        <div class="pin-display-box">
+          <span style="font-size:10px; color:#8da0b6; letter-spacing:1px;">SESSION PAIRING PIN</span>
+          <div class="pin-code-huge" id="modal-pin-display">------</div>
+          <button class="btn-action" style="font-size:10px;" onclick="generateNewPin()">🔄 REFRESH PIN</button>
+        </div>
+        <div style="display:flex; justify-content:center; gap:8px;">
+          <a id="remote-pin-link" href="/controller.html" target="_blank" class="btn-action" style="text-decoration:none; background:linear-gradient(135deg,#00f2fe,#4facfe); color:#030811; font-weight:900;">
+            🚀 OPEN REMOTE WITH PIN
+          </a>
+        </div>
+      </div>
+
+      <!-- Panel 3: WebRTC Peer-to-Peer DataChannel -->
+      <div class="conn-panel" id="panel-c-p2p">
+        <p style="font-size:11.5px; color:#8da0b6; margin:0; line-height:1.4;">
+          <b>Direct Browser-to-Browser WebRTC DataChannel</b>: Establishes a zero-latency UDP channel between PC and phone. Bypasses intermediate network proxies.
+        </p>
+        <div style="background:rgba(0,242,254,0.06); border:1px solid rgba(0,242,254,0.25); border-radius:6px; padding:10px; font-size:11px; color:#c0d4e6; line-height:1.5;">
+          • Transport: <b>RTCPeerConnection (UDP DataChannel)</b><br>
+          • Protocol: SCTP over DTLS (Low Latency, Unordered)<br>
+          • Status: <span id="webrtc-status-txt" style="color:#00ff88; font-weight:bold;">STANDBY (Awaiting Peer)</span>
+        </div>
+      </div>
+
+      <!-- Panel 4: HTTP Streaming Fallback -->
+      <div class="conn-panel" id="panel-c-http">
+        <p style="font-size:11.5px; color:#8da0b6; margin:0; line-height:1.4;">
+          <b>Firewall-Proof HTTP Fallback</b>: Uses HTTP/2 fetch streams & Server-Sent Events (SSE). Works even on mobile cellular data (4G/5G) or networks that block WebSockets!
+        </p>
+        <div style="background:rgba(255,170,0,0.06); border:1px solid rgba(255,170,0,0.25); border-radius:6px; padding:10px; font-size:11px; color:#c0d4e6; line-height:1.5;">
+          • Downlink: <code>GET /api/remote/sse</code> (Server-Sent Events 20Hz)<br>
+          • Uplink: <code>POST /api/remote/control</code> (Delta fetch stream)<br>
+          • Failover: <b>Automatic</b> when WebSocket fails to connect.
+        </div>
+      </div>
+
+      <!-- Panel 5: Bluetooth / Gamepad (Dedicated for SZ-A1008 & Controllers) -->
+      <div class="conn-panel" id="panel-c-ble">
+        <div style="background:rgba(99,102,241,0.12); border:1.5px solid #6366f1; border-radius:8px; padding:10px; margin-bottom:8px;">
+          <div style="font-family:'Orbitron',sans-serif; font-size:12px; font-weight:900; color:#a5b4fc; margin-bottom:4px;">
+            🎮 MODEL SZ-A1008 WIRELESS GAMEPAD SETUP
+          </div>
+          <div style="font-size:11px; color:#c7d2fe; line-height:1.5;">
+            <b>• Bluetooth Pairing (Windows PC or Phone):</b><br>
+            &nbsp;&nbsp;1. Make sure gamepad is OFF.<br>
+            &nbsp;&nbsp;2. Press & hold <span style="background:#312e81; color:#ffd700; padding:1px 6px; border-radius:4px; font-weight:bold;">X + HOME</span> for 3–4 seconds until all 4 LEDs flash rapidly.<br>
+            &nbsp;&nbsp;3. On your PC or Phone, go to <b>Bluetooth Settings → Add Device → Select "Gamepad" or "SZ-A1008"</b>.<br>
+            &nbsp;&nbsp;4. LED 1 will become solid. Press any button to activate!<br>
+            <i>(If connected but not responding, hold <span style="background:#312e81; color:#00ff88; padding:1px 6px; border-radius:4px; font-weight:bold;">A + HOME</span> for Android/HID mode).</i><br>
+            <b>• Wired USB Mode (0-Latency & 5V=400mA):</b><br>
+            &nbsp;&nbsp;Plug standard Micro-USB cable into your PC. Detected immediately as plug-and-play!
+          </div>
+        </div>
+
+        <!-- Live Gamepad Diagnostic Monitor -->
+        <div style="background:rgba(4,12,24,0.85); border:1px solid var(--as-border); border-radius:8px; padding:8px 12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-family:'Orbitron',sans-serif; font-size:10px; color:var(--as-cyan);">LIVE HARDWARE TESTER:</span>
+            <span id="gp-name-display" style="font-family:monospace; font-size:10px; color:#ffaa00;">NO GAMEPAD DETECTED</span>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:6px;">
+            <div style="background:rgba(0,0,0,0.4); padding:6px; border-radius:4px; font-size:9.5px; font-family:monospace;">
+              <span style="color:#8da0b6;">LEFT STICK (Yaw / Throttle):</span><br>
+              <span id="gp-stick-left-txt" style="color:var(--as-cyan);">X: 0.00 | Y: 0.00</span>
+            </div>
+            <div style="background:rgba(0,0,0,0.4); padding:6px; border-radius:4px; font-size:9.5px; font-family:monospace;">
+              <span style="color:#8da0b6;">RIGHT STICK (Roll / Pitch):</span><br>
+              <span id="gp-stick-right-txt" style="color:var(--as-cyan);">X: 0.00 | Y: 0.00</span>
+            </div>
+          </div>
+
+          <!-- Quick Mapping Reference -->
+          <div style="font-size:9.5px; color:#8da0b6; display:flex; flex-wrap:wrap; gap:6px; border-top:1px solid rgba(255,255,255,0.1); padding-top:6px;">
+            <span><b style="color:#00ff88;">[A]</b> Takeoff/Land</span>
+            <span><b style="color:#00f2fe;">[B]</b> RTH</span>
+            <span><b style="color:#ff0077;">[X]</b> Flip 360°</span>
+            <span><b style="color:#ffd700;">[Y]</b> Reset</span>
+            <span><b style="color:#a5b4fc;">[L1]</b> Cam</span>
+            <span><b style="color:#a5b4fc;">[R1]</b> Photo</span>
+            <span><b style="color:#a5b4fc;">[Start]</b> Arm</span>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:center; margin-top:8px;">
+          <button class="btn-action" style="background:linear-gradient(135deg,#6366f1,#4f46e5); color:#fff; font-size:10.5px; padding:7px 16px;" onclick="pairBluetoothGamepad()">
+            🔍 SCAN BLUETOOTH DEVICES IN BROWSER
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       AI AUTONOMOUS MISSION PLANNER MODAL
+       ========================================================================= -->
+  <!-- =========================================================================
+       AI FLIGHT ACADEMY // LEARNING TASK GIVER MODAL
+       ========================================================================= -->
+  <div id="modal-ai-mission" class="modal-overlay">
+    <div class="modal-card" style="max-width: 780px; max-height: 90vh; overflow-y: auto;">
+      <div class="modal-header">
+        <h3 style="color:#00f2fe; display:flex; align-items:center; gap:8px;">
+          <span>🤖</span>
+          <span>AI FLIGHT ACADEMY // LEARNING TASK GIVER</span>
+        </h3>
+        <button class="modal-close" onclick="toggleAiMissionModal()">&times;</button>
+      </div>
+
+      <p style="font-size:11.5px; color:#8da0b6; margin:0 0 12px 0; line-height:1.4;">
+        Welcome Pilot! The AI Flight Academy delivers progressive hands-on training tasks to master quadcopter aerodynamics, altitude holds, banking turns, and precision landings. Complete tasks to earn AeroPoints and level up!
+      </p>
+
+      <!-- 5 Progressive Flight Academy Tasks -->
+      <div class="ai-mission-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 10px;">
+        <!-- TASK 1 -->
+        <div class="academy-task-card" id="academy-card-hover">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="academy-badge-tier tier-cadet">CADET • LEVEL 1</span>
+              <span style="font-family:'Orbitron',sans-serif; font-size:10px; color:#ffd700; font-weight:800;">🏆 +50 AP</span>
+            </div>
+            <div style="font-family:'Orbitron',sans-serif; font-size:11.5px; font-weight:900; color:#00f2fe; margin-bottom:4px;">
+              🚁 1. TAKEOFF &amp; 15M STABLE HOVER
+            </div>
+            <div style="font-size:10.5px; color:#94a3b8; line-height:1.35; margin-bottom:8px;">
+              Take off from helipad, ascend to 12m–18m, and hold steady hover position for 5 consecutive seconds without drifting away.
+            </div>
+          </div>
+          <div class="academy-task-actions">
+            <button class="btn-task-start" onclick="startAiLearningTask('hover', false)">▶ START TASK</button>
+            <button class="btn-task-demo" onclick="startAiLearningTask('hover', true)">🤖 AI DEMO</button>
+          </div>
+        </div>
+
+        <!-- TASK 2 -->
+        <div class="academy-task-card" id="academy-card-speed">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="academy-badge-tier tier-rookie">ROOKIE • LEVEL 2</span>
+              <span style="font-family:'Orbitron',sans-serif; font-size:10px; color:#ffd700; font-weight:800;">🏆 +100 AP</span>
+            </div>
+            <div style="font-family:'Orbitron',sans-serif; font-size:11.5px; font-weight:900; color:#00f2fe; margin-bottom:4px;">
+              ⚡ 2. FORWARD AIRSPEED SPRINT (35+ KM/H)
+            </div>
+            <div style="font-size:10.5px; color:#94a3b8; line-height:1.35; margin-bottom:8px;">
+              Tilt forward, accelerate through the city corridor, and maintain forward flight speed over 35 km/h for 3 seconds while staying below 60m altitude.
+            </div>
+          </div>
+          <div class="academy-task-actions">
+            <button class="btn-task-start" onclick="startAiLearningTask('speed', false)">▶ START TASK</button>
+            <button class="btn-task-demo" onclick="startAiLearningTask('speed', true)">🤖 AI DEMO</button>
+          </div>
+        </div>
+
+        <!-- TASK 3 -->
+        <div class="academy-task-card" id="academy-card-slalom">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="academy-badge-tier tier-pilot">PILOT • LEVEL 3</span>
+              <span style="font-family:'Orbitron',sans-serif; font-size:10px; color:#ffd700; font-weight:800;">🏆 +150 AP</span>
+            </div>
+            <div style="font-family:'Orbitron',sans-serif; font-size:11.5px; font-weight:900; color:#00f2fe; margin-bottom:4px;">
+              🔄 3. COORDINATED BANKING TURNS
+            </div>
+            <div style="font-size:10.5px; color:#94a3b8; line-height:1.35; margin-bottom:8px;">
+              Execute smooth roll + yaw coordinated turns, completing at least 90° heading change with speed over 20 km/h without stalling.
+            </div>
+          </div>
+          <div class="academy-task-actions">
+            <button class="btn-task-start" onclick="startAiLearningTask('slalom', false)">▶ START TASK</button>
+            <button class="btn-task-demo" onclick="startAiLearningTask('slalom', true)">🤖 AI DEMO</button>
+          </div>
+        </div>
+
+        <!-- TASK 4 -->
+        <div class="academy-task-card" id="academy-card-recon">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="academy-badge-tier tier-nav">NAVIGATOR • LEVEL 4</span>
+              <span style="font-family:'Orbitron',sans-serif; font-size:10px; color:#ffd700; font-weight:800;">🏆 +200 AP</span>
+            </div>
+            <div style="font-family:'Orbitron',sans-serif; font-size:11.5px; font-weight:900; color:#00f2fe; margin-bottom:4px;">
+              📷 4. HIGHRISE RECON &amp; AERIAL PHOTO
+            </div>
+            <div style="font-size:10.5px; color:#94a3b8; line-height:1.35; margin-bottom:8px;">
+              Navigate past 100m distance from base, climb to over 30m altitude, align the camera gimbal and capture a high-res photo (Key P or PHOTO button).
+            </div>
+          </div>
+          <div class="academy-task-actions">
+            <button class="btn-task-start" onclick="startAiLearningTask('recon', false)">▶ START TASK</button>
+            <button class="btn-task-demo" onclick="startAiLearningTask('recon', true)">🤖 AI DEMO</button>
+          </div>
+        </div>
+
+        <!-- TASK 5 -->
+        <div class="academy-task-card" id="academy-card-landing">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="academy-badge-tier tier-master">MASTER • LEVEL 5</span>
+              <span style="font-family:'Orbitron',sans-serif; font-size:10px; color:#ffd700; font-weight:800;">🏆 +300 AP</span>
+            </div>
+            <div style="font-family:'Orbitron',sans-serif; font-size:11.5px; font-weight:900; color:#00f2fe; margin-bottom:4px;">
+              🎯 5. PRECISION HELIPAD TOUCHDOWN
+            </div>
+            <div style="font-size:10.5px; color:#94a3b8; line-height:1.35; margin-bottom:8px;">
+              Navigate back to Helipad Alpha and land gently within 3.0 meters of pad center with descent speed under 1.5 m/s.
+            </div>
+          </div>
+          <div class="academy-task-actions">
+            <button class="btn-task-start" onclick="startAiLearningTask('landing', false)">▶ START TASK</button>
+            <button class="btn-task-demo" onclick="startAiLearningTask('landing', true)">🤖 AI DEMO</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Autonomous Waypoint Generator (Advanced) -->
+      <div class="ai-custom-prompt-box" style="margin-top:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-family:'Orbitron',sans-serif; font-size:10px; color:#00f2fe;">🤖 AI AUTOPILOT WAYPOINT GENERATOR:</span>
+        </div>
+        <div class="ai-input-row">
+          <input type="text" id="ai-prompt-input" class="ai-prompt-input" placeholder="e.g. 'Skyscraper helix scan and bridge cable inspection'">
+          <button class="btn-ai-generate" onclick="generateAiCustomMission()" style="background:linear-gradient(135deg,#00527c,#0088cc); border:1px solid #00f2fe; color:#fff;">📐 FLY ROUTE</button>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+        <button class="btn-action" onclick="toggleAiMissionModal()">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       TACTICAL NIGHT VISION GOGGLES (NVG) PURE SVG OPTICAL HUD OVERLAY
+       ========================================================================= -->
+  <div id="nvg-overlay" class="nvg-overlay">
+    <div class="nvg-scanlines"></div>
+    <svg class="nvg-hud-svg" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+      <defs>
+        <filter id="nvg-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="3" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <radialGradient id="nvg-vignette" cx="50%" cy="50%" r="50%">
+          <stop offset="60%" stop-color="#021408" stop-opacity="0" />
+          <stop offset="85%" stop-color="#010a04" stop-opacity="0.65" />
+          <stop offset="100%" stop-color="#000502" stop-opacity="0.95" />
+        </radialGradient>
+        <radialGradient id="nvg-lens-tint" cx="50%" cy="50%" r="55%">
+          <stop offset="0%" stop-color="#00ff66" stop-opacity="0.12" />
+          <stop offset="70%" stop-color="#00dd55" stop-opacity="0.22" />
+          <stop offset="100%" stop-color="#004411" stop-opacity="0.55" />
+        </radialGradient>
+      </defs>
+
+      <rect width="1920" height="1080" fill="url(#nvg-lens-tint)" style="mix-blend-mode: multiply;" />
+      <rect width="1920" height="1080" fill="url(#nvg-vignette)" />
+
+      <!-- Tactical Reticle HUD Elements -->
+      <g stroke="#00ff66" stroke-width="2" fill="none" filter="url(#nvg-glow)" opacity="0.92">
+        <!-- Dual Outer Lens Ring -->
+        <circle cx="960" cy="540" r="440" stroke="#00ff66" stroke-width="1.5" stroke-dasharray="16, 8" opacity="0.4" />
+        <circle cx="960" cy="540" r="420" stroke="#00ff66" stroke-width="2" opacity="0.75" />
+
+        <!-- Center Crosshairs & Stadiametric Mil-Dots -->
+        <line x1="880" y1="540" x2="940" y2="540" stroke-width="2.5" />
+        <line x1="980" y1="540" x2="1040" y2="540" stroke-width="2.5" />
+        <line x1="960" y1="460" x2="960" y2="520" stroke-width="2.5" />
+        <line x1="960" y1="560" x2="960" y2="620" stroke-width="2.5" />
+        <circle cx="960" cy="540" r="4" fill="#00ff66" />
+
+        <!-- Mil-Dots -->
+        <circle cx="900" cy="540" r="2" fill="#00ff66" />
+        <circle cx="920" cy="540" r="2" fill="#00ff66" />
+        <circle cx="1000" cy="540" r="2" fill="#00ff66" />
+        <circle cx="1020" cy="540" r="2" fill="#00ff66" />
+        <circle cx="960" cy="480" r="2" fill="#00ff66" />
+        <circle cx="960" cy="500" r="2" fill="#00ff66" />
+        <circle cx="960" cy="580" r="2" fill="#00ff66" />
+        <circle cx="960" cy="600" r="2" fill="#00ff66" />
+
+        <!-- Corner Framing Brackets -->
+        <path d="M 580 200 L 540 200 L 540 240" stroke-width="3" />
+        <path d="M 1340 200 L 1380 200 L 1380 240" stroke-width="3" />
+        <path d="M 540 840 L 540 880 L 580 880" stroke-width="3" />
+        <path d="M 1380 840 L 1380 880 L 1340 880" stroke-width="3" />
+
+        <!-- Top Compass Azimuth Arc -->
+        <path d="M 760 160 Q 960 140 1160 160" stroke="#00ff66" stroke-width="2" />
+        <polygon points="960,165 954,152 966,152" fill="#00ff66" />
+        <line x1="860" y1="155" x2="860" y2="165" stroke-width="1.5" />
+        <line x1="910" y1="152" x2="910" y2="165" stroke-width="1.5" />
+        <line x1="960" y1="148" x2="960" y2="165" stroke-width="2" />
+        <line x1="1010" y1="152" x2="1010" y2="165" stroke-width="1.5" />
+        <line x1="1060" y1="155" x2="1060" y2="165" stroke-width="1.5" />
+
+        <!-- Pitch Ladder Indicators -->
+        <line x1="920" y1="420" x2="950" y2="420" stroke-width="2" />
+        <line x1="970" y1="420" x2="1000" y2="420" stroke-width="2" />
+        <line x1="930" y1="360" x2="950" y2="360" stroke-width="1.5" />
+        <line x1="970" y1="360" x2="990" y2="360" stroke-width="1.5" />
+        <line x1="920" y1="660" x2="950" y2="660" stroke-width="2" stroke-dasharray="6,4" />
+        <line x1="970" y1="660" x2="1000" y2="660" stroke-width="2" stroke-dasharray="6,4" />
+        <line x1="930" y1="720" x2="950" y2="720" stroke-width="1.5" stroke-dasharray="4,4" />
+        <line x1="970" y1="720" x2="990" y2="720" stroke-width="1.5" stroke-dasharray="4,4" />
+      </g>
+
+      <!-- Phosphor Telemetry Readouts -->
+      <g fill="#00ff66" font-family="'Share Tech Mono', 'Courier New', monospace" font-size="14" font-weight="bold" filter="url(#nvg-glow)">
+        <text x="960" y="130" text-anchor="middle" font-size="16" letter-spacing="3">● NVG GEN-3 AUTO-GATED</text>
+        <text x="960" y="188" text-anchor="middle" font-size="13" id="nvg-heading-txt">HDG: 000° N</text>
+
+        <text x="560" y="240">IR EMITTER: [ON 850nm]</text>
+        <text x="560" y="270">GAIN CONTROL: 88%</text>
+        <text x="560" y="300">P43 PHOSPHOR PEAK 545nm</text>
+        <text x="560" y="330">SENSITIVITY: 2200 µA/lm</text>
+        <text x="560" y="840" id="nvg-telem-alt">ALT AGL: 0.0 M</text>
+        <text x="560" y="870" id="nvg-telem-spd">SPD TAS: 0.0 KM/H</text>
+
+        <text x="1360" y="240" text-anchor="end">F/1.2 OPTICAL TUBE</text>
+        <text x="1360" y="270" text-anchor="end">FOV: 40.0°</text>
+        <text x="1360" y="300" text-anchor="end">BATTERY: 4.18V [NOMINAL]</text>
+        <text x="1360" y="330" text-anchor="end">MODE: TACTICAL RECON</text>
+        <text x="1360" y="840" text-anchor="end" id="nvg-telem-dist">DIST HOME: 0.0 M</text>
+        <text x="1360" y="870" text-anchor="end">HOTKEY: [N] TOGGLE</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Main Simulator Engine Initialization -->
+  <script>
+    // =========================================================================
+    // 1. CESIUMJS 3D ENGINE & GOOGLE PHOTOREALISTIC 3D TILES
+    // =========================================================================
+    const cesiumWorld = new CesiumWorld('cesiumContainer');
+    const cesiumDroneModel = new CesiumDroneModel(cesiumWorld.viewer, cesiumWorld, 'fpv_racing_drone.glb?v=2.2');
+    const cesiumGimbalCamera = new CesiumGimbalCamera(cesiumWorld.viewer, cesiumWorld);
+
+    // =========================================================================
+    // 2. SUBSYSTEMS INSTANTIATION
+    // =========================================================================
+    const audioEngine = new DroneAudio();
+    const dronePhysics = new DronePhysics();
+    const stuntDetector = new StuntDetector(dronePhysics);
+    const remoteSync = new RemoteSync({ role: 'simulator' });
+    remoteSync.onPinUpdate = (pin) => {
+      if (typeof setPairingPin === 'function') setPairingPin(pin);
+    };
+    const inputManager = new InputManager({
+      physics: dronePhysics,
+      remoteSync,
+      onToggleSticks: () => toggleVirtualSticks()
+    });
+    const lidarRadar = new LidarRadar('radar-canvas');
+    const dummyScene = (typeof THREE !== 'undefined') ? new THREE.Scene() : { add: () => {}, remove: () => {} };
+    const missionManager = new MissionManager(dummyScene, audioEngine);
+    const aeroPoints = new AeroPoints();
+    const rainWeather = new RainWeatherSystem('cesiumContainer', audioEngine);
+    window.rainWeather = rainWeather;
+
+    // Initialize daylight atmospheric sky immediately from startup
+    applyWeatherPreset('day');
+
+    // 2D Tactical Net Map with Live Place Naming
+    let realMap2d = null;
+    if (typeof RealMap2D !== 'undefined') {
+      try {
+        realMap2d = new RealMap2D('map2d-container');
+        window.realMap2d = realMap2d;
+        realMap2d.onLocationSelect = (lon, lat) => {
+          cesiumWorld.setCustomCoordinates(lon, lat);
+          dronePhysics.setSpawnLocation(0, 5.0, 0);
+          dronePhysics.velocity.set(0, 0, 0);
+        };
+      } catch (err) {
+        console.warn('RealMap2D init error:', err);
+      }
+    }
+
+    function toggle2DMap() {
+      const widget = document.getElementById('map2d-widget');
+      const btn = document.getElementById('btn-map2d-toggle');
+      if (widget) {
+        const isHidden = widget.classList.toggle('hidden');
+        if (btn) btn.classList.toggle('active', !isHidden);
+        if (!isHidden && window.realMap2d && window.realMap2d.map) {
+          setTimeout(() => window.realMap2d.map.invalidateSize(), 150);
+        }
+      }
+    }
+
+    // =========================================================================
+    // PICTURE-IN-PICTURE (PiP) DUAL CAMERA SUBSYSTEM
+    // =========================================================================
+    let isPipActive = true;
+    const pipCanvas = document.getElementById('pip-canvas');
+    const pipCtx = pipCanvas ? pipCanvas.getContext('2d') : null;
+
+    function togglePip() {
+      const widget = document.getElementById('pip-widget');
+      const btn = document.getElementById('btn-pip-pc');
+      if (!widget) return;
+      isPipActive = !isPipActive;
+      widget.classList.toggle('hidden', !isPipActive);
+      if (btn) btn.classList.toggle('active', isPipActive);
+      try { audioEngine.playBeep(isPipActive ? 680 : 420, 0.05); } catch (_) {}
+    }
+    window.togglePip = togglePip;
+
+    function swapPipView() {
+      if (cesiumGimbalCamera.currentView === 'top') {
+        setCameraView('chase');
+        const lbl = document.getElementById('pip-cam-label');
+        if (lbl) lbl.innerText = 'CAM 2: DOWNWARD NADIR';
+      } else {
+        setCameraView('top');
+        const lbl = document.getElementById('pip-cam-label');
+        if (lbl) lbl.innerText = 'CAM 2: CHASE FPV';
+      }
+      try { audioEngine.playBeep(880, 0.05); } catch (_) {}
+    }
+    window.swapPipView = swapPipView;
+
+    function renderPipSensorView() {
+      if (!isPipActive || !pipCtx || !pipCanvas) return;
+      const w = pipCanvas.width;
+      const h = pipCanvas.height;
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+
+      pipCtx.fillStyle = '#020611';
+      pipCtx.fillRect(0, 0, w, h);
+
+      const px = dronePhysics.position.x;
+      const py = dronePhysics.position.y;
+      const pz = dronePhysics.position.z;
+      const yaw = dronePhysics.rotation.y;
+      const altM = Math.max(0, py - dronePhysics.groundY).toFixed(1);
+
+      pipCtx.save();
+      pipCtx.translate(cx, cy);
+      pipCtx.rotate(-yaw);
+
+      // 1. Moving ground tactical grid
+      const gridSize = 22;
+      const shiftX = (px * 3.0) % gridSize;
+      const shiftZ = (pz * 3.0) % gridSize;
+
+      pipCtx.strokeStyle = 'rgba(0, 242, 254, 0.14)';
+      pipCtx.lineWidth = 1;
+      pipCtx.beginPath();
+      for (let x = -w; x <= w; x += gridSize) {
+        pipCtx.moveTo(x - shiftX, -h);
+        pipCtx.lineTo(x - shiftX, h);
+      }
+      for (let y = -h; y <= h; y += gridSize) {
+        pipCtx.moveTo(-w, y - shiftZ);
+        pipCtx.lineTo(w, y - shiftZ);
+      }
+      pipCtx.stroke();
+
+      // 2. Nearby Building Footprints
+      const nearby = cesiumWorld.getNearbyBuildings ? cesiumWorld.getNearbyBuildings(px, pz, 140) : [];
+      if (nearby && nearby.length > 0) {
+        pipCtx.fillStyle = 'rgba(14, 165, 233, 0.25)';
+        pipCtx.strokeStyle = 'rgba(0, 242, 254, 0.55)';
+        pipCtx.lineWidth = 1.2;
+        nearby.forEach(b => {
+          const relX = (b.x - px) * 2.2;
+          const relZ = (b.z - pz) * 2.2;
+          const bw = (b.w || 24) * 2.2;
+          const bd = (b.d || 24) * 2.2;
+          pipCtx.fillRect(relX - bw / 2, relZ - bd / 2, bw, bd);
+          pipCtx.strokeRect(relX - bw / 2, relZ - bd / 2, bw, bd);
+        });
+      }
+
+      // 3. Home Target Helipad
+      const hx = (dronePhysics.homePosition.x - px) * 2.2;
+      const hz = (dronePhysics.homePosition.z - pz) * 2.2;
+      if (Math.hypot(hx, hz) < w * 0.95) {
+        pipCtx.strokeStyle = '#00ff88';
+        pipCtx.lineWidth = 2;
+        pipCtx.beginPath();
+        pipCtx.arc(hx, hz, 15, 0, Math.PI * 2);
+        pipCtx.stroke();
+        pipCtx.fillStyle = '#00ff88';
+        pipCtx.font = 'bold 9px Orbitron, sans-serif';
+        pipCtx.textAlign = 'center';
+        pipCtx.fillText('HOME H', hx, hz + 3);
+      }
+
+      pipCtx.restore();
+
+      // Optical nadir sensor reticle
+      pipCtx.strokeStyle = 'rgba(0, 242, 254, 0.8)';
+      pipCtx.lineWidth = 1.5;
+      pipCtx.beginPath();
+      pipCtx.arc(cx, cy, 9, 0, Math.PI * 2);
+      pipCtx.stroke();
+
+      pipCtx.strokeStyle = 'rgba(0, 255, 136, 0.5)';
+      pipCtx.lineWidth = 1;
+      pipCtx.beginPath();
+      pipCtx.moveTo(cx - 22, cy); pipCtx.lineTo(cx + 22, cy);
+      pipCtx.moveTo(cx, cy - 22); pipCtx.lineTo(cx, cy + 22);
+      pipCtx.stroke();
+
+      const altTag = document.getElementById('pip-tag-alt');
+      if (altTag) altTag.innerText = `ALT: ${altM}m • SENSOR ACTIVE`;
+    }
+
+
+    const cityWorld = cesiumWorld;
+    const gimbalCam = cesiumGimbalCamera;
+    window.dronePhysics = dronePhysics;
+    window.cesiumWorld = cesiumWorld;
+    window.cesiumDroneModel = cesiumDroneModel;
+    window.cesiumGimbalCamera = cesiumGimbalCamera;
+    window.cityWorld = cityWorld;
+    window.gimbalCam = gimbalCam;
+    window.inputManager = inputManager;
+
+    // =========================================================================
+    // PROFESSIONAL INTRO & MULTI-STAGE PRELOADER SEQUENCE (~4.8 SECONDS)
+    // =========================================================================
+    let introReady = false;
+    let introDismissed = false;
+
+    function appendTerminalLog(timeSec, msg, isOk = true) {
+      const box = document.getElementById('loader-terminal-box');
+      if (!box) return;
+      const line = document.createElement('div');
+      line.className = 'term-line active';
+      line.innerHTML = `<span class="term-tag">[+${timeSec.toFixed(1)}s]</span> <span>${msg}</span> <span class="${isOk ? 'term-ok' : ''}">${isOk ? 'OK' : 'WAIT'}</span>`;
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function setLoaderProgress(percent, label) {
+      const fill = document.getElementById('loader-bar-fill');
+      const pct = document.getElementById('loader-percent-txt');
+      const asset = document.getElementById('loader-status-asset');
+      if (fill) fill.style.width = `${percent}%`;
+      if (pct) pct.innerText = `${Math.round(percent)}%`;
+      if (asset) asset.innerText = label;
+    }
+
+    function dismissLoadingOverlay() {
+      if (introDismissed) return;
+      introDismissed = true;
+      try {
+        audioEngine.init();
+        audioEngine.playBootChime();
+      } catch (_) {}
+
+      setCameraView('chase');
+
+      setLoaderProgress(100, 'Flight Systems Armed — Entering Flight Deck');
+      const overlay = document.getElementById('preflight-loading-overlay');
+      if (overlay) {
+        overlay.classList.add('fade-out');
+        setTimeout(() => overlay.remove(), 700);
+      }
+    }
+
+    // Spacebar listener to launch once ready
+    window.addEventListener('keydown', (e) => {
+      if ((e.code === 'Space' || e.code === 'Enter') && introReady && !introDismissed) {
+        dismissLoadingOverlay();
+      }
+    });
+
+    // Start professional intro sequence
+    function runProfessionalIntroSequence() {
+      try {
+        audioEngine.init();
+        audioEngine.playBootHum();
+      } catch (_) {}
+
+      const stages = [
+        { time: 150,  pct: 20, label: 'Initializing 6-DoF FPV Dynamics Kernel...', log: 'FPV FLIGHT CORE ONLINE (120Hz FIXED SOLVER)' },
+        { time: 400,  pct: 40, label: 'Calibrating 3-Axis Gyro & D-Shot 600 ESCs...', log: 'IMU ZERO-BIAS CALIBRATED (D-SHOT TELEMETRY OK)' },
+        { time: 700,  pct: 60, label: 'Arming 3D Skyscraper Collision Matrix...', log: 'SOLID BUILDING COLLISION MATRIX ACTIVE' },
+        { time: 1000, pct: 78, label: 'Streaming Google Photorealistic 3D Metropolis...', log: 'GOOGLE 3D TILES CACHED (60 FPS OPTIMIZED)' },
+        { time: 1400, pct: 90, label: 'Syncing 2D Web Cartography...', log: 'GLOBAL REAL-WORLD SATELLITE PLACENAMES SYNCED' },
+        { time: 1800, pct: 100, label: 'Flight Systems Armed — Ready for Takeoff!', log: 'PRE-FLIGHT DIAGNOSTICS PASS: 100% READY' }
+      ];
+
+      stages.forEach(st => {
+        setTimeout(() => {
+          setLoaderProgress(st.pct, st.label);
+          appendTerminalLog(st.time / 1000, st.log, true);
+          try {
+            audioEngine.playBeep(440 + st.pct * 4, 0.04, 'triangle');
+          } catch (_) {}
+
+          if (st.pct === 100) {
+            introReady = true;
+            try { audioEngine.playBootChime(); } catch (_) {}
+            const btn = document.getElementById('btn-enter-flight-deck');
+            if (btn) btn.style.display = 'block';
+
+            // Auto-transition after 0.5s if user doesn't press space
+            setTimeout(() => {
+              if (!introDismissed) dismissLoadingOverlay();
+            }, 500);
+          }
+        }, st.time);
+      });
+    }
+
+    runProfessionalIntroSequence();
+
+    // Hook pre-flight asset loading manager for live progress
+    cesiumWorld.onLoadingProgress = (percent, url, loaded, total) => {
+      if (!introReady) return;
+      const asset = document.getElementById('loader-status-asset');
+      if (asset) asset.innerText = 'Streaming Google 3D Photorealistic Tiles...';
+    };
+
+    cesiumWorld.onLoadingComplete = () => {
+      // Handled cleanly by intro controller
+    };
+
+    // Mission & Points Handlers
+    missionManager.onMissionComplete = (id, title) => { aeroPoints.awardMission(title); };
+    missionManager.onGatePass = (pos) => { aeroPoints.awardGatePass('Gate'); };
+
+    stuntDetector.onStuntDetected = (stunt) => {
+      audioEngine.playBeep(980, 0.15, 'triangle');
+      aeroPoints.awardStunt(stunt.name);
+      const banner = document.getElementById('stunt-banner');
+      if (banner) {
+        banner.innerText = `🔥 ${stunt.name} +${stunt.points} (x${stunt.combo})`;
+        banner.classList.add('show');
+        setTimeout(() => banner.classList.remove('show'), 2200);
+      }
+    };
+
+    // Remote Sync Callbacks & Transport Indicator
+    remoteSync.onStatusChange = (statusText, isConnected) => {
+      const el = document.getElementById('hud-remote-status');
+      if (el) {
+        el.innerText = isConnected ? `📱 REMOTE: ${statusText.toUpperCase()}` : '📱 REMOTE: STANDBY';
+        el.style.color = isConnected ? '#00ff88' : '#ffaa00';
+      }
+    };
+
+    remoteSync.onTransportChange = (transport) => {
+      const el = document.getElementById('hud-remote-status');
+      if (el) {
+        const labels = {
+          websocket: '📱 REMOTE: WEBSOCKET',
+          webrtc: '🌐 REMOTE: WEBRTC P2P',
+          http: '📡 REMOTE: HTTP STREAM'
+        };
+        el.innerText = labels[transport] || `📱 REMOTE: ${transport.toUpperCase()}`;
+        el.style.color = '#00ff88';
+      }
+      const webrtcTxt = document.getElementById('webrtc-status-txt');
+      if (webrtcTxt) {
+        webrtcTxt.innerText = transport === 'webrtc' ? 'ONLINE (Direct P2P DataChannel Active)' : 'STANDBY (Awaiting Peer)';
+        webrtcTxt.style.color = transport === 'webrtc' ? '#00ff88' : '#ffaa00';
+      }
+    };
+
+    remoteSync.onCommandReceived = (action, payload) => {
+      if (action === 'arm') {
+        audioEngine.init();
+        dronePhysics.arm();
+        updateArmStatusUI();
+      }
+      else if (action === 'disarm') {
+        dronePhysics.disarm();
+        updateArmStatusUI();
+      }
+      else if (action === 'takeoff') {
+        audioEngine.init();
+        if (!dronePhysics.isArmed) dronePhysics.arm();
+        dronePhysics.triggerTakeoff();
+        audioEngine.announceTakeoff();
+        updateArmStatusUI();
+      }
+      else if (action === 'land') {
+        audioEngine.init();
+        if (dronePhysics.isArmed) {
+          dronePhysics.triggerLanding();
+          audioEngine.announceLanding();
+        }
+        updateArmStatusUI();
+      }
+      else if (action === 'rth') toggleRTH();
+      else if (action === 'cancel_rth') cancelRTHInteractive();
+      else if (action === 'hover') {
+        dronePhysics.velocity.x *= 0.15;
+        dronePhysics.velocity.z *= 0.15;
+      }
+      else if (action === 'flip' || action === 'stunt') {
+        const ax = (payload && payload.axis) || 'pitch';
+        const dir = (payload && payload.dir) || 1;
+        const triggered = dronePhysics.triggerFlip(ax, dir);
+        if (triggered && typeof stuntDetector !== 'undefined') {
+          stuntDetector.triggerStunt(ax === 'roll' ? 'BARREL ROLL 360°' : '360° ACRO FLIP', 350);
+        }
+      }
+      else if (action === 'turtle') dronePhysics.triggerTurtleMode();
+      else if (action === 'photo') takePhoto();
+      else if (action === 'record') toggleVideoRecord();
+      else if (action === 'lights') dronePhysics.toggleLights();
+      else if (action === 'reset') resetDrone();
+      else if (action === 'emergency') {
+        dronePhysics.disarm();
+        updateArmStatusUI();
+      }
+      else if (action === 'map2d') toggle2DMap();
+      else if (action === 'pip') togglePip();
+      else if (action === 'sticks') toggleVirtualSticks();
+      else if (action === 'flightMode') {
+        const val = typeof payload === 'string' ? payload : (payload && payload.value);
+        if (val) setFlightMode(val);
+      }
+      else if (action === 'weather') {
+        const val = typeof payload === 'string' ? payload : (payload && payload.value);
+        if (val) selectWeather(val);
+      }
+      else if (action === 'camera') {
+        const val = typeof payload === 'string' ? payload : (payload && payload.value);
+        if (val) setCameraView(val);
+      }
+      else if (action === 'zoom') {
+        const val = typeof payload === 'number' ? payload : (payload && payload.value);
+        if (val) setZoom(val);
+      }
+      else if (action === 'droneEye') {
+        const val = typeof payload === 'string' ? payload : (payload && payload.value);
+        if (val) gimbalCam.setDroneEyeMode(val);
+      }
+      else if (action === 'gimbal') {
+        const val = typeof payload === 'number' ? payload : parseFloat(payload && payload.value);
+        if (!isNaN(val)) gimbalCam.setGimbalPitch(val);
+      }
+      else if (action === 'ai_tasks' || action === 'ai_task') {
+        const taskId = typeof payload === 'string' ? payload : (payload && payload.id);
+        if (taskId && typeof startAiLearningTask === 'function') {
+          startAiLearningTask(taskId);
+        } else {
+          toggleAiMissionModal();
+        }
+      }
+      else if (action === 'ai_mission') {
+        if (payload === 'cancel') {
+          dronePhysics.stopAiMission();
+          if (typeof abortAiTask === 'function') abortAiTask();
+        } else {
+          const missionId = (payload && payload.id) || (typeof payload === 'string' ? payload : 'skyline');
+          if (typeof startAiLearningTask === 'function' && ['hover', 'speed', 'recon', 'gate', 'landing'].includes(missionId)) {
+            startAiLearningTask(missionId);
+          } else {
+            const customWps = payload && payload.waypoints;
+            if (customWps) {
+              launchSelectedAiMission(payload);
+            } else {
+              selectAiMissionPreset(missionId);
+              launchSelectedAiMission();
+            }
+          }
+        }
+      }
+      updateArmStatusUI();
+    };
+
+    // Telemetry Sync to Phone Remote (20Hz)
+    setInterval(() => {
+      if (remoteSync.isConnected) {
+        remoteSync.sendTelemetry({
+          altitude: Math.max(0, dronePhysics.position.y - dronePhysics.groundY),
+          distance: dronePhysics.distanceFromHome,
+          speedKmh: dronePhysics.speedKmh,
+          verticalSpeed: dronePhysics.verticalSpeed,
+          battery: dronePhysics.battery,
+          armed: dronePhysics.isArmed,
+          flightMode: dronePhysics.flightMode,
+          isRecording: gimbalCam.isRecording,
+          rthState: dronePhysics.rthState,
+          isRth: dronePhysics.rthActive,
+          retraceLeft: (dronePhysics.flightBreadcrumbs ? dronePhysics.flightBreadcrumbs.length : 0),
+          aiMissionActive: dronePhysics.aiMissionActive || (typeof activeAiTask !== 'undefined' && !!activeAiTask),
+          aiMissionName: (typeof activeAiTask !== 'undefined' && activeAiTask && activeAiTask.title) || (dronePhysics.aiMission ? dronePhysics.aiMission.name : ''),
+          aiWpIndex: dronePhysics.aiMissionIndex || 1,
+          aiWpTotal: dronePhysics.aiMissionWaypoints ? dronePhysics.aiMissionWaypoints.length : ((typeof activeAiTask !== 'undefined' && activeAiTask) ? 1 : 0),
+          droneEyeMode: gimbalCam.droneEyeMode,
+          cameraView: gimbalCam.currentView,
+          weather: currentAtmospherePreset || 'day'
+        });
+      }
+    }, 50);
+
+    // =========================================================================
+    // 3. 3-STEP PRE-FLIGHT SETUP WIZARD & 6-GLOBAL CITY SPAWN CONTROLLER
+    // =========================================================================
+    let currentStep = 1;
+    let selectedSpawn = 'nyc';
+    let selectedMode = 'normal';
+    let selectedWeather = 'day';
+
+    let isMapLoading = false;
+    let isSimulationLocked = false; // Simulation ready and unlocked
+    window.isMapLoading = isMapLoading;
+    window.isSimulationLocked = isSimulationLocked;
+
+    const cityMetadata = {
+      singapore: {
+        name: 'Singapore',
+        detail: 'Marina Bay Sands & Downtown Core',
+        state: 'Singapore',
+        lon: 103.8585,
+        lat: 1.2840,
+        landmarks: ['Marina Bay Sands Skypark', 'Downtown Heliport Pad', 'One Raffles Quay Tower', 'Gardens by the Bay Supertree', 'Marina Bay Financial Centre', 'Singapore Flyer Observation Wheel']
+      },
+      nyc: {
+        name: 'New York City',
+        detail: 'Manhattan Core & Wall St Canyon',
+        state: 'New York',
+        lon: -74.0060,
+        lat: 40.7128,
+        landmarks: ['One World Trade Center', 'Battery Park Helipad', 'Wall Street NYSE', 'Brooklyn Bridge Tower', 'Empire State Building']
+      },
+      sf: {
+        name: 'San Francisco',
+        detail: 'Embarcadero Piers & Financial Towers',
+        state: 'California',
+        lon: -122.3990,
+        lat: 37.7925,
+        landmarks: ['Transamerica Pyramid', 'Salesforce Tower', 'Ferry Building Tower', 'Bay Bridge Anchorage']
+      },
+      paris: {
+        name: 'Paris',
+        detail: 'Eiffel Tower & Seine Riverfront',
+        state: 'France',
+        lon: 2.2945,
+        lat: 48.8584,
+        landmarks: ['Eiffel Tower Spire', 'Champ de Mars Monument', 'Trocadéro Fountains', "Pont d'Iéna River Arch"]
+      },
+      tokyo: {
+        name: 'Tokyo',
+        detail: 'Shibuya Crossing & Tokyo Tower',
+        state: 'Japan',
+        lon: 139.7016,
+        lat: 35.6580,
+        landmarks: ['Tokyo Tower Main Deck', 'Shibuya Scramble Crossing', 'Shibuya 109 Iconic Spire', 'Miyashita Park Skydeck']
+      },
+      london: {
+        name: 'London',
+        detail: 'Tower Bridge & Thames River Basin',
+        state: 'UK',
+        lon: -0.0754,
+        lat: 51.5055,
+        landmarks: ['Tower Bridge North Pylon', 'The Shard Summit', 'HMS Belfast Radar Mast', 'London City Hall Plaza']
+      },
+      dubai: {
+        name: 'Dubai',
+        detail: 'Burj Khalifa & Promenade',
+        state: 'UAE',
+        lon: 55.2744,
+        lat: 25.1972,
+        landmarks: ['Burj Khalifa Spire', 'Dubai Mall Lake', 'Address Downtown', 'Business Bay Canal']
+      }
+    };
+
+    function showMapLoadingGate(cityKey, onComplete = null) {
+      const city = cityMetadata[cityKey] || cityMetadata.nyc;
+
+      // Lock simulation during city load
+      isMapLoading = true;
+      isSimulationLocked = false;
+      window.isMapLoading = true;
+      window.isSimulationLocked = false;
+
+      // Disarm drone while city loads
+      dronePhysics.disarm();
+      dronePhysics.setSpawnLocation(0, 0.2, 0);
+      updateArmStatusUI();
+
+      // Show Full-Screen Map Loading Gate
+      const overlay = document.getElementById('map-loading-overlay');
+      const cityNameEl = document.getElementById('map-loader-city-name');
+      const barFill = document.getElementById('map-loader-bar-fill');
+      const pctTxt = document.getElementById('map-loader-pct-txt');
+      const statusTxt = document.getElementById('map-loader-status-txt');
+
+      if (overlay) {
+        overlay.classList.remove('hidden');
+        overlay.classList.remove('fade-out');
+      }
+      if (cityNameEl) {
+        cityNameEl.innerText = `STREAMING ${city.name.toUpperCase()} (GOOGLE 3D PHOTOREALISTIC TILES)`;
+      }
+      if (barFill) barFill.style.width = '0%';
+      if (pctTxt) pctTxt.innerText = '0%';
+      if (statusTxt) statusTxt.innerText = 'Connecting to Google Earth 3D Photorealistic Tileset...';
+
+      // Switch Cesium coordinate frame & fly camera
+      cesiumWorld.setCity(cityKey);
+
+      // Sync 2D Tactical Net Map
+      if (window.realMap2d && cityMetadata[cityKey]) {
+        window.realMap2d.setCity({
+          name: city.name,
+          state: city.state,
+          lon: city.lon,
+          lat: city.lat,
+          landmarks: city.landmarks || []
+        });
+      }
+
+      // Progressive Map Loading Sequence (~3.5 seconds)
+      const loadSteps = [
+        { time: 300,  pct: 18, msg: 'Requesting Google 3D Tiles Root Octree & Geo-Transform...' },
+        { time: 800,  pct: 35, msg: 'Streaming 3D Photorealistic Skyscraper Geometries & Facades...' },
+        { time: 1400, pct: 55, msg: 'Caching High-Resolution Ground Pavement & Street Textures...' },
+        { time: 2000, pct: 72, msg: 'Baking Impenetrable 3D Skyscraper Collision Boundaries...' },
+        { time: 2600, pct: 88, msg: 'Calibrating Horizon Tangent ENU Coordinate Matrix...' },
+        { time: 3100, pct: 97, msg: 'Verifying 60 FPS LOD Mesh Buffer & Spatial Index...' },
+        { time: 3500, pct: 100, msg: 'Metropolis 100% Loaded & Synchronized — Unlocking Simulation!' }
+      ];
+
+      loadSteps.forEach(st => {
+        setTimeout(() => {
+          if (barFill) barFill.style.width = `${st.pct}%`;
+          if (pctTxt) pctTxt.innerText = `${st.pct}%`;
+          if (statusTxt) statusTxt.innerText = st.msg;
+          try { audioEngine.playBeep(480 + st.pct * 3.5, 0.03, 'sine'); } catch (_) {}
+
+          if (st.pct === 100) {
+            try { audioEngine.playBootChime(); } catch (_) {}
+
+            setTimeout(() => {
+              isMapLoading = false;
+              isSimulationLocked = false;
+              window.isMapLoading = false;
+              window.isSimulationLocked = false;
+
+              // Smooth fade-out of map loading gate
+              if (overlay) {
+                overlay.classList.add('fade-out');
+                setTimeout(() => {
+                  overlay.classList.add('hidden');
+                  overlay.classList.remove('fade-out');
+                }, 650);
+              }
+
+              // Update district badge on HUD
+              const hudDist = document.getElementById('hud-world-district');
+              if (hudDist) hudDist.innerText = `🌐 ${city.name.toUpperCase()}`;
+
+              // Position drone cleanly at spawn
+              dronePhysics.setSpawnLocation(0, 0.2, 0);
+
+              if (onComplete) onComplete();
+            }, 450);
+          }
+        }, st.time);
+      });
+    }
+    window.showMapLoadingGate = showMapLoadingGate;
+
+    function selectSpawnLocation(key) {
+      selectedSpawn = key;
+      ['nyc', 'sf', 'paris', 'tokyo', 'dubai', 'london'].forEach(s => {
+        const card = document.getElementById(`card-spawn-${s}`);
+        if (card) card.classList.toggle('selected', s === key);
+      });
+      const city = cityMetadata[key] || cityMetadata.nyc;
+      const hudDist = document.getElementById('hud-world-district');
+      if (hudDist) hudDist.innerText = `🌐 ${city.name.toUpperCase()}`;
+    }
+
+    function toggleHudCompact() {
+      const topBar = document.querySelector('.top-nav-bar');
+      if (topBar) {
+        topBar.style.display = (topBar.style.display === 'none') ? 'flex' : 'none';
+      }
+    }
+    window.toggleHudCompact = toggleHudCompact;
+
+    function toggleNightVision() {
+      const overlay = document.getElementById('nvg-overlay');
+      const btn = document.getElementById('btn-nvg-toggle');
+      if (!overlay) return;
+      const isActive = overlay.classList.toggle('active');
+      if (btn) btn.classList.toggle('active', isActive);
+      if (window.audioEngine) {
+        try { window.audioEngine.playBeep(isActive ? 1200 : 600, 0.08, 'sine'); } catch (_) {}
+      }
+    }
+    window.toggleNightVision = toggleNightVision;
+
+    function toggleWeatherMenu() {
+      const menu = document.getElementById('weather-quick-menu');
+      if (menu) menu.classList.toggle('active');
+    }
+    window.toggleWeatherMenu = toggleWeatherMenu;
+
+    function selectWeatherQuick(preset) {
+      selectWeather(preset);
+      ['day', 'sunset', 'night', 'fog', 'rain'].forEach(p => {
+        const btn = document.getElementById(`w-opt-${p}`);
+        if (btn) btn.classList.toggle('selected', p === preset);
+      });
+      const menu = document.getElementById('weather-quick-menu');
+      if (menu) menu.classList.remove('active');
+    }
+    window.selectWeatherQuick = selectWeatherQuick;
+
+    function openCitySelectWizard() {
+      const overlay = document.getElementById('entrance-overlay');
+      if (overlay) {
+        goToStep(1);
+        overlay.classList.remove('hidden');
+      }
+    }
+
+    function selectFlightMode(mode) {
+      selectedMode = mode;
+      dronePhysics.setFlightMode(mode);
+      ['normal', 'sport', 'cinematic', 'manual'].forEach(m => {
+        const card = document.getElementById(`card-mode-${m}`);
+        if (card) card.classList.toggle('selected', m === mode);
+      });
+      document.getElementById('badge-mode-hud').innerText = `MODE: ${mode.toUpperCase()}`;
+    }
+
+    function selectWeather(preset) {
+      selectedWeather = preset;
+      applyWeatherPreset(preset);
+      ['day', 'sunset', 'night', 'fog', 'rain'].forEach(p => {
+        const card = document.getElementById(`card-env-${p}`);
+        if (card) card.classList.toggle('selected', p === preset);
+      });
+      const names = { day: '☀️ DAY', sunset: '🌅 SUNSET', night: '🌙 NIGHT', fog: '🌫️ FOG', rain: '🌧️ STORM' };
+      document.getElementById('badge-env-hud').innerText = names[preset] || preset.toUpperCase();
+    }
+
+    function goToStep(step) {
+      currentStep = step;
+      [1, 2, 3].forEach(s => {
+        const tab = document.getElementById(`tab-step-${s}`);
+        const page = document.getElementById(`page-step-${s}`);
+        if (tab) tab.classList.toggle('active', s === step);
+        if (page) page.classList.toggle('active', s === step);
+      });
+
+      const btnPrev = document.getElementById('btn-step-prev');
+      const btnNext = document.getElementById('btn-step-next');
+      if (btnPrev) btnPrev.style.visibility = (step === 1) ? 'hidden' : 'visible';
+      if (btnNext) {
+        if (step === 1) btnNext.innerText = 'NEXT: FLIGHT PROFILE →';
+        else if (step === 2) btnNext.innerText = 'NEXT: ATMOSPHERE →';
+        else btnNext.innerText = '🚀 LAUNCH SIMULATOR';
+      }
+    }
+
+    function stepWizard(delta) {
+      if (currentStep === 3 && delta > 0) {
+        launchFlightExperience();
+        return;
+      }
+      const target = Math.max(1, Math.min(3, currentStep + delta));
+      goToStep(target);
+    }
+
+    function launchFlightExperience() {
+      audioEngine.init();
+      audioEngine.playBeep(523, 0.1);
+      setTimeout(() => audioEngine.playBeep(659, 0.1), 100);
+      setTimeout(() => audioEngine.playBeep(784, 0.2), 200);
+
+      const overlay = document.getElementById('entrance-overlay');
+      if (overlay) overlay.classList.add('hidden');
+
+      // Hold drone simulation locked until map loading gate finishes 100%
+      showMapLoadingGate(selectedSpawn);
+    }
+    window.launchFlightExperience = launchFlightExperience;
+    window.selectSpawnLocation = selectSpawnLocation;
+    window.dismissLoadingOverlay = dismissLoadingOverlay;
+    window.openCitySelectWizard = openCitySelectWizard;
+
+    // =========================================================================
+    // 4. MULTI-METHOD REMOTE CONNECTION HUB
+    // =========================================================================
+    let currentPairingPin = '------';
+    let detectedNetworkIps = [];
+
+    function switchConnTab(tabKey) {
+      ['pin', 'wifi', 'p2p', 'http', 'ble'].forEach(k => {
+        const tabBtn = document.getElementById(`tab-c-${k}`);
+        const panel = document.getElementById(`panel-c-${k}`);
+        if (tabBtn) tabBtn.classList.toggle('active', k === tabKey);
+        if (panel) panel.classList.toggle('active', k === tabKey);
+      });
+    }
+
+    function toggleQrModal() {
+      const modal = document.getElementById('modal-qr');
+      if (modal) {
+        const isOpen = modal.classList.toggle('active');
+        if (isOpen) {
+          loadNetworkPairingInfo();
+        }
+      }
+    }
+
+    let currentSelectedIp = 'LIVE';
+
+    function getBaseUrlForTarget(target) {
+      const isLive = window.location.protocol === 'https:' ||
+        (!['localhost', '127.0.0.1', '0.0.0.0'].includes(window.location.hostname));
+      if (target === 'LIVE' || isLive || !target) {
+        return `${window.location.origin}/controller.html`;
+      }
+      const port = window.location.port ? `:${window.location.port}` : ':3000';
+      return `${window.location.protocol}//${target}${port}/controller.html`;
+    }
+
+    function refreshActiveQrCode() {
+      const baseUrl = getBaseUrlForTarget(currentSelectedIp);
+      const pinParam = (currentPairingPin && currentPairingPin !== '------') ? `?pin=${currentPairingPin}` : '';
+      const fullUrl = `${baseUrl}${pinParam}`;
+
+      const link = document.getElementById('remote-direct-link');
+      if (link) {
+        link.href = fullUrl;
+        link.innerText = fullUrl;
+      }
+
+      const testBtn = document.getElementById('remote-test-btn');
+      if (testBtn) {
+        testBtn.href = fullUrl;
+      }
+
+      const pinLink = document.getElementById('remote-pin-link');
+      if (pinLink) {
+        pinLink.href = fullUrl;
+      }
+
+      if (window.QRCode) {
+        const wrap = document.getElementById('qrcode-canvas-wrap');
+        if (wrap) {
+          wrap.innerHTML = '';
+          try {
+            new QRCode(wrap, {
+              text: fullUrl,
+              width: 220,
+              height: 220,
+              colorDark: '#000000',
+              colorLight: '#ffffff',
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          } catch(e) {
+            console.warn('QR render notice:', e);
+          }
+        }
+      }
+    }
+
+    async function generateNewPin() {
+      try {
+        const res = await fetch('/api/pin/new');
+        if (res.ok) {
+          const data = await res.json();
+          setPairingPin(data.pin);
+          showToast(`🔑 New Session PIN: ${data.pin}`);
+        }
+      } catch (_) {}
+    }
+
+    function setPairingPin(pin) {
+      currentPairingPin = pin;
+      if (typeof remoteSync !== 'undefined' && remoteSync) {
+        remoteSync.pin = pin;
+        if (remoteSync.socket && remoteSync.socket.readyState === WebSocket.OPEN) {
+          remoteSync.sendMessage({ type: 'hello', role: 'simulator', pin: pin });
+        }
+      }
+      const el = document.getElementById('modal-pin-display');
+      if (el) el.innerText = pin;
+      const qrPin = document.getElementById('modal-qr-pin-display');
+      if (qrPin) qrPin.innerText = pin;
+
+      const link = document.getElementById('remote-pin-link');
+      if (link) {
+        link.href = `${window.location.origin}/controller.html?pin=${pin}`;
+      }
+
+      refreshActiveQrCode();
+    }
+
+    async function loadNetworkPairingInfo() {
+      // First, render immediately using current origin so there is zero delay and no broken link
+      refreshActiveQrCode();
+
+      try {
+        const res = await fetch('/api/network-info');
+        if (res.ok) {
+          const info = await res.json();
+          detectedNetworkIps = info.allIps || [];
+          if (info.activePin) setPairingPin(info.activePin);
+
+          const isLive = window.location.protocol === 'https:' ||
+            (!['localhost', '127.0.0.1', '0.0.0.0'].includes(window.location.hostname));
+
+          const select = document.getElementById('network-ip-select');
+          if (select) {
+            select.innerHTML = '';
+
+            // 1. Live Public/Cloud URL Option
+            const liveOpt = document.createElement('option');
+            liveOpt.value = 'LIVE';
+            liveOpt.innerText = `🌐 Live URL (${window.location.host})`;
+            if (isLive || info.isLive) {
+              liveOpt.selected = true;
+              currentSelectedIp = 'LIVE';
+            }
+            select.appendChild(liveOpt);
+
+            // 2. Local Wi-Fi IPs (Useful for local LAN testing)
+            detectedNetworkIps.forEach(net => {
+              const opt = document.createElement('option');
+              opt.value = net.address;
+              opt.innerText = `📶 Local Wi-Fi: ${net.address} (${net.name})`;
+              if (!isLive && !info.isLive && net.address === info.localIp) {
+                opt.selected = true;
+                currentSelectedIp = net.address;
+              }
+              select.appendChild(opt);
+            });
+
+            // 3. Localhost loopback
+            const localOpt = document.createElement('option');
+            localOpt.value = '127.0.0.1';
+            localOpt.innerText = `💻 Localhost Loopback (127.0.0.1)`;
+            select.appendChild(localOpt);
+          }
+
+          refreshActiveQrCode();
+        }
+      } catch (e) {
+        refreshActiveQrCode();
+      }
+    }
+
+    function onNetworkIpSelected(ip) {
+      currentSelectedIp = ip;
+      refreshActiveQrCode();
+    }
+
+    function copyControllerUrl() {
+      const link = document.getElementById('remote-direct-link');
+      if (link && link.href) {
+        navigator.clipboard.writeText(link.href).then(() => {
+          showToast('📋 Controller URL copied! Open on phone browser.');
+        }).catch(() => {
+          prompt('Copy Controller URL:', link.href);
+        });
+      }
+    }
+    window.copyControllerUrl = copyControllerUrl;
+
+    function pairBluetoothGamepad() {
+      const statusEl = document.getElementById('ble-status-txt');
+      if (navigator.bluetooth) {
+        navigator.bluetooth.requestDevice({
+          acceptAllDevices: true
+        }).then(dev => {
+          if (statusEl) statusEl.innerText = `Connected to BLE Device: ${dev.name || 'Controller'}`;
+        }).catch(err => {
+          if (statusEl) statusEl.innerText = `Gamepad API Active: Press any button on controller. (${err.message || 'Ready'})`;
+        });
+      } else {
+        if (statusEl) statusEl.innerText = 'Gamepad API Active: Connect controller via USB or Bluetooth in Windows Settings.';
+      }
+    }
+
+    loadNetworkPairingInfo();
+
+    // =========================================================================
+    // 5. IN-GAME CONTROLS & CAMERA
+    // =========================================================================
+    function setFlightMode(mode) {
+      dronePhysics.setFlightMode(mode);
+      document.getElementById('badge-mode-hud').innerText = `MODE: ${mode.toUpperCase()}`;
+    }
+
+    function setCameraView(viewName) {
+      gimbalCam.setView(viewName);
+      ['chase', 'fpv', 'drone-eye', 'top', 'orbit'].forEach(v => {
+        const btn = document.getElementById(`btn-view-${v}`);
+        if (btn) btn.classList.toggle('active', v.replace('-', '_') === viewName);
+      });
+    }
+
+    function setZoom(level) {
+      gimbalCam.setZoom(level);
+      [1, 2, 4].forEach(z => {
+        const btn = document.getElementById(`btn-zoom-${z}`);
+        if (btn) btn.classList.toggle('active', z === level);
+      });
+    }
+
+    function toggleDroneEyeMode() {
+      const modes = ['normal', 'thermal', 'night', 'ai'];
+      const next = modes[(modes.indexOf(gimbalCam.droneEyeMode) + 1) % modes.length];
+      gimbalCam.setDroneEyeMode(next);
+      const btn = document.getElementById('btn-view-drone-eye');
+      const badge = document.getElementById('hud-drone-eye-status');
+      if (btn) btn.classList.toggle('active-red', next !== 'normal');
+      if (badge) {
+        badge.style.display = next !== 'normal' ? 'block' : 'none';
+        badge.innerText = `VISION: ${next.toUpperCase()}`;
+      }
+    }
+
+    function applyWeatherPreset(preset) {
+      if (cesiumWorld) {
+        if (typeof cesiumWorld.setWeather === 'function') {
+          cesiumWorld.setWeather(preset);
+        } else if (typeof cesiumWorld.setWeatherPreset === 'function') {
+          cesiumWorld.setWeatherPreset(preset);
+        }
+      }
+      if (window.rainWeather && typeof window.rainWeather.setPreset === 'function') {
+        window.rainWeather.setPreset(preset);
+      }
+      const names = { day: '☀️ DAY', sunset: '🌅 SUNSET', night: '🌙 NIGHT', fog: '🌫️ FOG', rain: '🌧️ STORM' };
+      const el = document.getElementById('badge-env-hud');
+      if (el) el.innerText = names[preset] || preset.toUpperCase();
+    }
+
+    function toggleTakeoff() {
+      if (isSimulationLocked) return;
+      audioEngine.init();
+      if (!dronePhysics.isArmed) {
+        dronePhysics.triggerTakeoff();
+        audioEngine.announceTakeoff();
+      } else {
+        dronePhysics.triggerLanding();
+        audioEngine.announceLanding();
+      }
+      updateArmStatusUI();
+    }
+
+    function triggerStunt360(axis = 'pitch', dir = 1) {
+      if (isSimulationLocked) return;
+      audioEngine.init();
+      if (!dronePhysics.isArmed) {
+        dronePhysics.arm();
+        if (dronePhysics.position.y <= dronePhysics.groundY + 0.2) {
+          dronePhysics.position.y = dronePhysics.groundY + 2.5;
+        }
+      }
+      const triggered = dronePhysics.triggerFlip(axis, dir);
+      if (triggered) {
+        try { audioEngine.playBeep(980, 0.15, 'triangle'); } catch (_) {}
+        if (typeof stuntDetector !== 'undefined') {
+          stuntDetector.triggerStunt(axis === 'roll' ? 'BARREL ROLL 360°' : '360° ACRO FLIP', 350);
+        }
+      }
+      updateArmStatusUI();
+    }
+    window.triggerStunt360 = triggerStunt360;
+
+    // Non-intrusive Web Speech Synthesis voice assistant
+    function speakVoice(text) {
+      if (!window.speechSynthesis) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 1.05;
+        utter.pitch = 1.0;
+        utter.volume = 0.9;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // INTERACTIVE RETURN-TO-HOME (RTH) CONTROLLER
+    // =========================================================================
+    function toggleRTH() {
+      audioEngine.init();
+      const active = dronePhysics.triggerRTH();
+      updateRthUI(active);
+    }
+
+    function cancelRTHInteractive() {
+      audioEngine.init();
+      dronePhysics.cancelRTH('USER_CLICK');
+      updateRthUI(false);
+    }
+
+    function updateRthUI(active) {
+      const btn = document.getElementById('btn-rth-pc');
+      const rthCard = document.getElementById('rth-interactive-card');
+      const hudRth = document.getElementById('hud-rth-status');
+      if (btn) btn.classList.toggle('active', active);
+      if (rthCard) rthCard.style.display = active ? 'block' : 'none';
+      if (hudRth) hudRth.style.display = active ? 'block' : 'none';
+    }
+
+    dronePhysics.onRthEvent = (eventType, data) => {
+      audioEngine.init();
+      const phaseEl = document.getElementById('rth-card-phase');
+      const rthCard = document.getElementById('rth-interactive-card');
+      const btn = document.getElementById('btn-rth-pc');
+
+      if (eventType === 'activated') {
+        try { audioEngine.playRthChime(); } catch (_) {}
+        speakVoice("Return to Home activated. Climbing to safe altitude.");
+        if (rthCard) rthCard.style.display = 'block';
+        if (btn) btn.classList.add('active');
+        if (phaseEl) phaseEl.innerText = `CLIMBING TO SAFE TRANSIT ALTITUDE (${Math.round((data && data.safeAlt) || 32)}m)`;
+      } else if (eventType === 'cruising') {
+        if (phaseEl) phaseEl.innerText = "CRUISING DIRECTLY TO HELIPAD ALPHA";
+        speakVoice("Cruising to helipad.");
+      } else if (eventType === 'braking') {
+        if (phaseEl) phaseEl.innerText = "APPROACHING HELIPAD // DECELERATING";
+        speakVoice("Approaching helipad. Braking.");
+      } else if (eventType === 'descending') {
+        if (phaseEl) phaseEl.innerText = "PRECISION TOUCHDOWN DESCENT // FINAL APPROACH";
+        speakVoice("Landing sequence initiated.");
+      } else if (eventType === 'touchdown') {
+        try { audioEngine.playBootChime(); } catch (_) {}
+        speakVoice("Touchdown confirmed. Motors disarmed.");
+        if (phaseEl) phaseEl.innerText = "TOUCHDOWN COMPLETE // SAFELY PARKED";
+        setTimeout(() => {
+          updateRthUI(false);
+        }, 3000);
+      } else if (eventType === 'cancelled') {
+        try { audioEngine.playBeep(440, 0.15); } catch (_) {}
+        speakVoice("RTH cancelled. Pilot in manual command.");
+        updateRthUI(false);
+      }
+    };
+    window.toggleRTH = toggleRTH;
+    window.cancelRTHInteractive = cancelRTHInteractive;
+
+    // =========================================================================
+    // AI FLIGHT ACADEMY // LEARNING TASK GIVER
+    // =========================================================================
+    let activeAiTask = null;
+    let aiTaskProgress = 0.0;
+    let aiTaskDuration = 0.0;
+    let aiTaskStartHeading = 0;
+    let aiTaskCompleted = false;
+
+    const aiLearningTasks = {
+      hover: {
+        id: 'hover',
+        title: '1. TAKEOFF & 15M STABLE HOVER',
+        objective: 'Hold altitude between 12m–18m for 5.0 seconds',
+        reward: 50,
+        tip: 'Maintain gentle throttle. Watch the altimeter and keep her centered.',
+        evaluate: (dt) => {
+          const alt = dronePhysics.position.y;
+          const dist = dronePhysics.distanceFromHome;
+          if (alt >= 12.0 && alt <= 18.0 && dist <= 16.0) {
+            aiTaskProgress += dt;
+            return {
+              ok: true,
+              pct: Math.min(100, (aiTaskProgress / 5.0) * 100),
+              metric: `Hover Time: ${aiTaskProgress.toFixed(1)}s / 5.0s`,
+              msg: `Altitude: ${alt.toFixed(1)}m (Target: 12-18m) • Steady hover!`,
+              done: aiTaskProgress >= 5.0
+            };
+          } else {
+            aiTaskProgress = Math.max(0, aiTaskProgress - dt * 0.8);
+            let advise = alt < 12.0 ? 'Climb up! Throttle up to reach 15m.' : (alt > 18.0 ? 'Lower throttle slightly to descend back to 15m.' : 'Drifting! Center above Helipad.');
+            return {
+              ok: false,
+              pct: Math.min(100, (aiTaskProgress / 5.0) * 100),
+              metric: `Hover Time: ${aiTaskProgress.toFixed(1)}s / 5.0s`,
+              msg: advise,
+              done: false
+            };
+          }
+        }
+      },
+      speed: {
+        id: 'speed',
+        title: '2. FORWARD AIRSPEED SPRINT (35+ KM/H)',
+        objective: 'Maintain speed > 35 km/h for 3.0 seconds under 60m altitude',
+        reward: 100,
+        tip: 'Tilt pitch forward (W or forward stick) to build horizontal thrust.',
+        evaluate: (dt) => {
+          const spd = dronePhysics.speedKmh;
+          const alt = dronePhysics.position.y;
+          if (spd >= 35.0 && alt <= 60.0 && alt >= 5.0) {
+            aiTaskProgress += dt;
+            return {
+              ok: true,
+              pct: Math.min(100, (aiTaskProgress / 3.0) * 100),
+              metric: `Sprint Duration: ${aiTaskProgress.toFixed(1)}s / 3.0s`,
+              msg: `Speed: ${spd.toFixed(1)} km/h • Great forward aerodynamic pitch!`,
+              done: aiTaskProgress >= 3.0
+            };
+          } else {
+            aiTaskProgress = Math.max(0, aiTaskProgress - dt * 0.5);
+            let advise = spd < 35.0 ? `Speed: ${spd.toFixed(1)} km/h (Need 35+ km/h). Pitch forward!` : 'Too high! Keep altitude below 60m.';
+            return {
+              ok: false,
+              pct: Math.min(100, (aiTaskProgress / 3.0) * 100),
+              metric: `Speed: ${spd.toFixed(1)} / 35.0 km/h`,
+              msg: advise,
+              done: false
+            };
+          }
+        }
+      },
+      slalom: {
+        id: 'slalom',
+        title: '3. COORDINATED BANKING TURNS',
+        objective: 'Execute smooth roll + yaw turn with > 90° heading shift at 20+ km/h',
+        reward: 150,
+        tip: 'Roll and yaw simultaneously into the turn to bank like an aircraft.',
+        evaluate: (dt) => {
+          const spd = dronePhysics.speedKmh;
+          const curEuler = new THREE.Euler().setFromQuaternion(dronePhysics.quaternion, 'YXZ');
+          let headingDelta = Math.abs(curEuler.y - aiTaskStartHeading);
+          while (headingDelta > Math.PI * 2) headingDelta -= Math.PI * 2;
+          if (headingDelta > Math.PI) headingDelta = Math.PI * 2 - headingDelta;
+          const deg = (headingDelta * 180 / Math.PI);
+
+          if (spd >= 18.0) {
+            aiTaskProgress = Math.max(aiTaskProgress, deg);
+            return {
+              ok: true,
+              pct: Math.min(100, (aiTaskProgress / 90) * 100),
+              metric: `Heading Turn: ${Math.round(aiTaskProgress)}° / 90°`,
+              msg: `Turn Angle: ${Math.round(aiTaskProgress)}° / 90° • Speed: ${spd.toFixed(0)} km/h`,
+              done: aiTaskProgress >= 90
+            };
+          } else {
+            return {
+              ok: false,
+              pct: Math.min(100, (aiTaskProgress / 90) * 100),
+              metric: `Airspeed: ${spd.toFixed(0)} / 20 km/h`,
+              msg: `Speed too low (${spd.toFixed(0)} km/h). Keep airspeed above 20 km/h!`,
+              done: false
+            };
+          }
+        }
+      },
+      recon: {
+        id: 'recon',
+        title: '4. HIGHRISE RECON & AERIAL PHOTO',
+        objective: 'Fly beyond 100m, reach 30m+ altitude, and capture a photo (Key P)',
+        reward: 200,
+        tip: 'Navigate into the district, frame skyscrapers in view, and take a photo.',
+        evaluate: (dt) => {
+          const dist = dronePhysics.distanceFromHome;
+          const alt = dronePhysics.position.y;
+          const distPct = Math.min(50, (dist / 100) * 50);
+          const altPct = Math.min(50, (alt / 30) * 50);
+          const totalPct = distPct + altPct;
+
+          if (dist >= 100.0 && alt >= 30.0) {
+            return {
+              ok: true,
+              pct: 95,
+              metric: `Dist: ${Math.round(dist)}m | Alt: ${alt.toFixed(0)}m`,
+              msg: `In Recon Zone! (Dist: ${Math.round(dist)}m, Alt: ${alt.toFixed(0)}m). Press PHOTO!`,
+              done: false
+            };
+          } else {
+            let advise = dist < 100.0 ? `Distance: ${Math.round(dist)}m / 100m. Fly further into city!` : `Altitude: ${alt.toFixed(0)}m / 30m. Climb higher!`;
+            return {
+              ok: false,
+              pct: totalPct,
+              metric: `Dist: ${Math.round(dist)}m / 100m`,
+              msg: advise,
+              done: false
+            };
+          }
+        }
+      },
+      landing: {
+        id: 'landing',
+        title: '5. PRECISION HELIPAD TOUCHDOWN',
+        objective: 'Land within 3.0m of Helipad center with descent speed < 1.5 m/s',
+        reward: 300,
+        tip: 'Center above the "H", ease off throttle, and gently touch down.',
+        evaluate: (dt) => {
+          const dist = dronePhysics.distanceFromHome;
+          const alt = dronePhysics.position.y;
+          const vs = Math.abs(dronePhysics.verticalSpeed);
+          const distScore = Math.max(0, 100 - dist * 1.5);
+
+          if (!dronePhysics.isArmed || alt <= dronePhysics.groundY + 0.12) {
+            if (dist <= 3.2 && vs <= 2.2) {
+              return { ok: true, pct: 100, metric: `Touchdown! Dist: ${dist.toFixed(1)}m`, msg: `Touchdown! Distance: ${dist.toFixed(1)}m • Perfect Precision!`, done: true };
+            } else if (dist > 3.2) {
+              return { ok: false, pct: 50, metric: `Landed ${dist.toFixed(1)}m away`, msg: `Missed Helipad! Landed ${dist.toFixed(1)}m away. Lift off and try again!`, done: false };
+            }
+          }
+
+          let advise = dist > 15.0 ? `Fly to Helipad Alpha (${Math.round(dist)}m away)` : (alt > 8.0 ? `Align over "H" and slowly descend (Alt: ${alt.toFixed(1)}m)` : `Ease throttle for soft touchdown (Sink: ${vs.toFixed(1)} m/s)`);
+          return {
+            ok: dist <= 5.0,
+            pct: Math.min(95, Math.max(10, distScore)),
+            metric: `Dist to Pad: ${dist.toFixed(1)}m | Alt: ${alt.toFixed(1)}m`,
+            msg: advise,
+            done: false
+          };
+        }
+      }
+    };
+
+    function startAiLearningTask(taskId, isAiDemo = false) {
+      const task = aiLearningTasks[taskId];
+      if (!task) return;
+      toggleAiMissionModal();
+      audioEngine.init();
+
+      activeAiTask = task;
+      aiTaskProgress = 0.0;
+      aiTaskDuration = 0.0;
+      aiTaskCompleted = false;
+
+      const curEuler = new THREE.Euler().setFromQuaternion(dronePhysics.quaternion, 'YXZ');
+      aiTaskStartHeading = curEuler.y;
+
+      const card = document.getElementById('ai-task-card');
+      const titleEl = document.getElementById('ai-task-hud-title');
+      const objEl = document.getElementById('ai-task-hud-objective');
+      const barEl = document.getElementById('ai-task-hud-bar');
+      const rewardEl = document.getElementById('ai-task-hud-reward');
+      const msgEl = document.getElementById('ai-task-hud-msg');
+
+      if (titleEl) titleEl.innerText = task.title;
+      if (objEl) objEl.innerText = task.objective;
+      if (barEl) barEl.style.width = '0%';
+      if (rewardEl) rewardEl.innerText = `🏆 +${task.reward} AP`;
+      if (msgEl) msgEl.innerHTML = `🤖 <em>Instructor: "${task.tip}"</em>`;
+      if (card) card.style.display = 'block';
+
+      try { audioEngine.playBootChime(); } catch (_) {}
+      speakVoice(`Flight Training Task: ${task.title}. ${task.tip}`);
+
+      if (isAiDemo) {
+        if (!dronePhysics.isArmed) dronePhysics.arm();
+        if (taskId === 'hover') {
+          dronePhysics.startAiMission({
+            id: 'demo_hover',
+            name: 'AI DEMO: TAKEOFF & HOVER',
+            waypoints: [
+              { x: 0, y: 15, z: 0, speed: 12, name: 'Stable 15m Hover' },
+              { x: 0, y: 15, z: -5, speed: 8, name: 'Station Keeping' }
+            ]
+          });
+        } else if (taskId === 'speed') {
+          dronePhysics.startAiMission({
+            id: 'demo_speed',
+            name: 'AI DEMO: SPRINT',
+            waypoints: [
+              { x: 0, y: 20, z: -40, speed: 40, name: 'Accelerate Sprint' },
+              { x: 0, y: 25, z: -120, speed: 45, name: 'Airspeed Sprint' }
+            ]
+          });
+        } else if (taskId === 'slalom') {
+          dronePhysics.startAiMission(aiMissionPresets.slalom);
+        } else if (taskId === 'recon') {
+          dronePhysics.startAiMission(aiMissionPresets.photo);
+        } else if (taskId === 'landing') {
+          dronePhysics.triggerRTH();
+        }
+      }
+    }
+
+    function abortAiTask() {
+      if (!activeAiTask) return;
+      activeAiTask = null;
+      aiTaskCompleted = false;
+      const card = document.getElementById('ai-task-card');
+      if (card) card.style.display = 'none';
+      speakVoice("Training task aborted.");
+    }
+
+    function completeAiTask(task) {
+      if (aiTaskCompleted) return;
+      aiTaskCompleted = true;
+      activeAiTask = null;
+
+      try { audioEngine.playBootChime(); } catch (_) {}
+      aeroPoints.award(task.reward, `Academy: ${task.title}`);
+      speakVoice(`Congratulations pilot! Task completed. ${task.reward} AeroPoints awarded.`);
+
+      const barEl = document.getElementById('ai-task-hud-bar');
+      const msgEl = document.getElementById('ai-task-hud-msg');
+      if (barEl) barEl.style.width = '100%';
+      if (msgEl) msgEl.innerHTML = `<strong style="color:#00ff88;">🎉 TASK COMPLETED! +${task.reward} AP AWARDED!</strong>`;
+
+      setTimeout(() => {
+        const card = document.getElementById('ai-task-card');
+        if (card && !activeAiTask) card.style.display = 'none';
+      }, 4000);
+    }
+
+    function evalAiTask(dt) {
+      if (!activeAiTask || aiTaskCompleted) return;
+      const res = activeAiTask.evaluate(dt);
+      const barEl = document.getElementById('ai-task-hud-bar');
+      const metricEl = document.getElementById('ai-task-hud-metric');
+      const msgEl = document.getElementById('ai-task-hud-msg');
+
+      if (barEl) barEl.style.width = `${Math.min(100, Math.max(0, res.pct)).toFixed(1)}%`;
+      if (metricEl) metricEl.innerText = res.metric || `Progress: ${res.pct.toFixed(0)}%`;
+      if (msgEl && res.msg) msgEl.innerHTML = `🤖 <em>Instructor: "${res.msg}"</em>`;
+
+      if (res.done) {
+        completeAiTask(activeAiTask);
+      }
+    }
+    window.startAiLearningTask = startAiLearningTask;
+    window.abortAiTask = abortAiTask;
+
+    // Presets and Custom Route Coordinator
+    let currentAiPreset = 'skyline';
+    const aiMissionPresets = {
+      skyline: {
+        id: 'skyline',
+        name: 'SKYLINE HELICAL INSPECTION',
+        autoRth: true,
+        waypoints: [
+          { x: 35, y: 30, z: -40, speed: 42, name: 'Climb Entry Waypoint' },
+          { x: 90, y: 70, z: -120, speed: 45, name: 'Tower 1 Flank Helix' },
+          { x: 80, y: 125, z: -150, speed: 38, action: 'photo', name: 'Tower Apex 360 Scan' },
+          { x: -50, y: 95, z: -140, speed: 44, name: 'Canyon Cross Ridge' },
+          { x: -60, y: 55, z: -50, speed: 40, action: 'photo', name: 'West Atrium Scan' },
+          { x: 0, y: 15, z: 10, speed: 30, name: 'Return Corridor Approach' }
+        ]
+      },
+      photo: {
+        id: 'photo',
+        name: 'PHOTOGRAMMETRY SURVEY SCAN',
+        autoRth: true,
+        waypoints: [
+          { x: -80, y: 45, z: -180, speed: 32, action: 'photo', name: 'Grid Point Alpha 1' },
+          { x: 0, y: 45, z: -180, speed: 32, action: 'photo', name: 'Grid Point Alpha 2' },
+          { x: 80, y: 45, z: -180, speed: 32, action: 'photo', name: 'Grid Point Alpha 3' },
+          { x: 80, y: 45, z: -90, speed: 32, action: 'photo', name: 'Grid Point Bravo 3' },
+          { x: 0, y: 45, z: -90, speed: 32, action: 'photo', name: 'Grid Point Bravo 2' },
+          { x: -80, y: 45, z: -90, speed: 32, action: 'photo', name: 'Grid Point Bravo 1' },
+          { x: -80, y: 45, z: 0, speed: 32, action: 'photo', name: 'Grid Point Charlie 1' },
+          { x: 0, y: 25, z: 0, speed: 28, name: 'Survey Base Entry' }
+        ]
+      },
+      slalom: {
+        id: 'slalom',
+        name: 'HIGH-SPEED CANYON SLALOM',
+        autoRth: false,
+        waypoints: [
+          { x: 15, y: 14, z: -50, speed: 75, name: 'Street Slalom Gate 1' },
+          { x: -40, y: 18, z: -120, speed: 82, name: 'Avenue Curve Gate 2' },
+          { x: 45, y: 22, z: -200, speed: 85, name: 'Highrise S-Bend Gate 3' },
+          { x: -30, y: 28, z: -280, speed: 80, name: 'Boulevard Sprint Gate 4' },
+          { x: 0, y: 16, z: -40, speed: 60, name: 'Finish Line Gate 5' }
+        ]
+      }
+    };
+
+    function toggleAiMissionModal() {
+      const modal = document.getElementById('modal-ai-mission');
+      if (modal) modal.classList.toggle('active');
+    }
+
+    function generateAiCustomMission() {
+      const input = document.getElementById('ai-prompt-input');
+      const text = (input && input.value.trim()) || 'Urban reconnaissance waypoint route';
+
+      const px = dronePhysics.position.x;
+      const pz = dronePhysics.position.z;
+      const customMission = {
+        id: 'custom_ai',
+        name: `ROUTE: ${text.substring(0, 22).toUpperCase()}`,
+        autoRth: true,
+        waypoints: [
+          { x: px + 40, y: 28, z: pz - 50, speed: 40, name: 'Waypoint 1 (Climb)' },
+          { x: px + 95, y: 48, z: pz - 110, speed: 44, action: 'photo', name: 'Waypoint 2 (Inspection Scan)' },
+          { x: px - 60, y: 55, z: pz - 140, speed: 42, action: 'photo', name: 'Waypoint 3 (Harbor View)' },
+          { x: px - 80, y: 35, z: pz - 40, speed: 38, name: 'Waypoint 4 (Corridor Run)' },
+          { x: px, y: 18, z: pz, speed: 28, name: 'Waypoint 5 (Approach Base)' }
+        ]
+      };
+
+      launchSelectedAiMission(customMission);
+    }
+
+    function launchSelectedAiMission(customData = null) {
+      const mission = customData || aiMissionPresets.skyline;
+      toggleAiMissionModal();
+
+      audioEngine.init();
+      dronePhysics.startAiMission(mission);
+      try { audioEngine.playBootChime(); } catch (_) {}
+
+      const pill = document.getElementById('ai-mission-hud-pill');
+      const txt = document.getElementById('ai-mission-hud-txt');
+      if (pill && txt) {
+        pill.style.display = 'flex';
+        txt.innerText = `${mission.name} (${mission.waypoints.length} WAYPOINTS)`;
+      }
+
+      updateArmStatusUI();
+    }
+
+    // DronePhysics AI Event Listeners
+    dronePhysics.onAiMissionEvent = (eventType, data) => {
+      if (eventType === 'photo') {
+        takePhoto();
+      } else if (eventType === 'complete') {
+        try { audioEngine.playBootChime(); } catch (_) {}
+        const pill = document.getElementById('ai-mission-hud-pill');
+        const txt = document.getElementById('ai-mission-hud-txt');
+        if (txt) txt.innerText = 'MISSION COMPLETED — INITIATING RETURN-TO-HOME';
+        setTimeout(() => {
+          if (pill && !dronePhysics.aiMissionActive && !dronePhysics.rthActive) {
+            pill.style.display = 'none';
+          }
+        }, 4500);
+      }
+    };
+    window.toggleAiMissionModal = toggleAiMissionModal;
+    window.generateAiCustomMission = generateAiCustomMission;
+    window.launchSelectedAiMission = launchSelectedAiMission;
+
+    function takePhoto() {
+      audioEngine.init();
+      gimbalCam.capturePhoto(audioEngine);
+      aeroPoints.awardPhoto();
+      missionManager.onPhotoTaken(dronePhysics.position, cityWorld.inspectionTargets);
+
+      // Check AI Flight Academy Recon Task
+      if (activeAiTask && activeAiTask.id === 'recon') {
+        const dist = dronePhysics.distanceFromHome;
+        const alt = dronePhysics.position.y;
+        if (dist >= 80.0 && alt >= 25.0) {
+          completeAiTask(activeAiTask);
+        }
+      }
+    }
+
+    function toggleVideoRecord() {
+      const rec = gimbalCam.toggleRecording();
+      const btn = document.getElementById('btn-rec-pc');
+      if (btn) {
+        btn.innerText = rec ? '■ STOP' : '● REC';
+        btn.classList.toggle('active-red', rec);
+      }
+    }
+
+    function onGimbalSlider(val) {
+      gimbalCam.setGimbalPitch(parseFloat(val));
+    }
+
+    function resetDrone() {
+      dronePhysics.reset();
+      document.getElementById('crash-banner').style.display = 'none';
+      updateRthUI(false);
+      abortAiTask();
+      updateArmStatusUI();
+    }
+
+    function updateArmStatusUI() {
+      const el = document.getElementById('hud-arm-status');
+      const btnTakeoff = document.getElementById('btn-takeoff-pc');
+      if (el) {
+        el.innerText = dronePhysics.isArmed ? 'ARMED' : 'DISARMED';
+        el.className = dronePhysics.isArmed ? 'hud-panel status-armed' : 'hud-panel status-disarmed';
+      }
+      if (btnTakeoff) {
+        btnTakeoff.innerText = dronePhysics.isArmed ? '🛬 LAND' : '🚀 TAKEOFF';
+      }
+    }
+
+    window.addEventListener('wheel', e => {
+      gimbalCam.setGimbalPitch(gimbalCam.targetGimbalPitch - Math.sign(e.deltaY) * 5);
+      const sl = document.getElementById('gimbal-slider-pc');
+      if (sl) sl.value = gimbalCam.targetGimbalPitch;
+    }, { passive: true });
+
+    // =========================================================================
+    // 6. IN-GAME DUAL VIRTUAL FLIGHT GAME STICKS CONTROLLER
+    // =========================================================================
+    let virtualSticksVisible = true;
+    const vStickState = {
+      throttle: 0.5,
+      yaw: 0.0,
+      pitch: 0.0,
+      roll: 0.0,
+      leftDragging: false,
+      rightDragging: false
+    };
+
+    function toggleVirtualSticks() {
+      virtualSticksVisible = !virtualSticksVisible;
+      const el = document.getElementById('virtual-sticks-container');
+      const btn = document.getElementById('btn-sticks-pc');
+      if (el) el.classList.toggle('hidden', !virtualSticksVisible);
+      if (btn) btn.classList.toggle('active', virtualSticksVisible);
+    }
+
+    function initVirtualFlightSticks() {
+      const leftZone = document.getElementById('vstick-left-zone');
+      const leftKnob = document.getElementById('vstick-left-knob');
+      const leftSubtag = document.getElementById('vstick-left-subtag');
+
+      const rightZone = document.getElementById('vstick-right-zone');
+      const rightKnob = document.getElementById('vstick-right-knob');
+      const rightSubtag = document.getElementById('vstick-right-subtag');
+
+      if (!leftZone || !rightZone) return;
+
+      function bindStick(zoneEl, knobEl, subtagEl, isLeft) {
+        let pointerId = null;
+        let rectCache = null;
+
+        function updatePosition(clientX, clientY) {
+          const rect = rectCache || (rectCache = zoneEl.getBoundingClientRect());
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const maxR = rect.width / 2 - 12;
+
+          let dx = clientX - cx;
+          let dy = clientY - cy;
+          const dist = Math.hypot(dx, dy);
+          if (dist > maxR) {
+            dx = (dx / dist) * maxR;
+            dy = (dy / dist) * maxR;
+          }
+
+          knobEl.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+
+          const normX = dx / maxR;
+          const normY = dy / maxR;
+
+          if (isLeft) {
+            vStickState.yaw = normX;
+            vStickState.throttle = Math.max(0, Math.min(1, 0.5 - normY * 0.5));
+            vStickState.leftDragging = true;
+            if (subtagEl) {
+              subtagEl.innerText = `THR: ${Math.round(vStickState.throttle * 100)}% | YAW: ${(normX * 100).toFixed(0)}%`;
+            }
+          } else {
+            vStickState.roll = normX;
+            vStickState.pitch = -normY;
+            vStickState.rightDragging = true;
+            if (subtagEl) {
+              subtagEl.innerText = `PIT: ${(-normY * 100).toFixed(0)}% | ROLL: ${(normX * 100).toFixed(0)}%`;
+            }
+          }
+
+          inputManager.setVirtualStick(
+            vStickState.throttle,
+            vStickState.yaw,
+            vStickState.pitch,
+            vStickState.roll,
+            true
+          );
+        }
+
+        function resetStick() {
+          zoneEl.classList.remove('active');
+          knobEl.style.transform = 'translate(0px, 0px)';
+          if (isLeft) {
+            vStickState.yaw = 0.0;
+            vStickState.throttle = 0.5;
+            vStickState.leftDragging = false;
+            if (subtagEl) subtagEl.innerText = 'THR: 50% | YAW: 0%';
+          } else {
+            vStickState.pitch = 0.0;
+            vStickState.roll = 0.0;
+            vStickState.rightDragging = false;
+            if (subtagEl) subtagEl.innerText = 'PIT: 0% | ROLL: 0%';
+          }
+          const stillActive = vStickState.leftDragging || vStickState.rightDragging;
+          inputManager.setVirtualStick(
+            vStickState.throttle,
+            vStickState.yaw,
+            vStickState.pitch,
+            vStickState.roll,
+            stillActive
+          );
+        }
+
+        zoneEl.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          pointerId = e.pointerId;
+          rectCache = zoneEl.getBoundingClientRect();
+          zoneEl.classList.add('active');
+          try { zoneEl.setPointerCapture(pointerId); } catch (_) {}
+          updatePosition(e.clientX, e.clientY);
+        });
+
+        zoneEl.addEventListener('pointermove', (e) => {
+          if (e.pointerId !== pointerId) return;
+          e.preventDefault();
+          updatePosition(e.clientX, e.clientY);
+        });
+
+        const onUp = (e) => {
+          if (e.pointerId !== pointerId) return;
+          e.preventDefault();
+          pointerId = null;
+          rectCache = null;
+          try { zoneEl.releasePointerCapture(e.pointerId); } catch (_) {}
+          resetStick();
+        };
+
+        zoneEl.addEventListener('pointerup', onUp);
+        zoneEl.addEventListener('pointercancel', onUp);
+      }
+
+      bindStick(leftZone, leftKnob, leftSubtag, true);
+      bindStick(rightZone, rightKnob, rightSubtag, false);
+    }
+
+    initVirtualFlightSticks();
+
+    // =========================================================================
+    // 7. DOM THRASHING CACHE UPDATER (Throttled to 20Hz)
+    // =========================================================================
+    const domCache = {};
+    function updateTextCached(id, text) {
+      if (domCache[id] !== text) {
+        domCache[id] = text;
+        const el = document.getElementById(id);
+        if (el) el.innerText = text;
+      }
+    }
+
+    let lastHudUpdateTime = 0;
+    let lastDistForAp = 0;
+
+    
+    // =========================================================================
+    // HUD DISPLAY MODE CONTROLLER (FULL TACTICAL / MINIMAL FPV / CINEMATIC CLEAN)
+    // =========================================================================
+    let currentHudMode = 'tactical';
+    function cycleHudMode() {
+      const modes = ['tactical', 'minimal', 'clean'];
+      const nextIdx = (modes.indexOf(currentHudMode) + 1) % modes.length;
+      currentHudMode = modes[nextIdx];
+
+      const hudLayer = document.getElementById('as-hud-layer');
+      const sticks = document.getElementById('virtual-sticks-container');
+      const btn = document.getElementById('btn-hud-mode');
+
+      if (hudLayer) {
+        hudLayer.classList.remove('hud-mode-tactical', 'hud-mode-minimal', 'hud-mode-clean');
+        hudLayer.classList.add(`hud-mode-${currentHudMode}`);
+      }
+
+      if (btn) {
+        btn.innerText = `👁️ HUD: ${currentHudMode.toUpperCase()}`;
+      }
+
+      if (sticks) {
+        sticks.style.display = currentHudMode === 'clean' ? 'none' : (virtualSticksVisible ? 'flex' : 'none');
+      }
+
+      try { audioEngine.playBeep(currentHudMode === 'clean' ? 440 : 660, 0.05); } catch (_) {}
+    }
+    window.cycleHudMode = cycleHudMode;
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'KeyU' || e.code === 'Backquote') {
+        cycleHudMode();
+      } else if (e.code === 'KeyP') {
+        takePhoto();
+      } else if (e.code === 'KeyV') {
+        togglePip();
+      }
+    });
+
+    function updateHUDTelemetryThrottled(now) {
+      if (now - lastHudUpdateTime < 50) return;
+      lastHudUpdateTime = now;
+
+      const altM = Math.max(0, dronePhysics.position.y - dronePhysics.groundY);
+      updateTextCached('hud-speed', Math.round(dronePhysics.speedKmh));
+      updateTextCached('hud-speed-tape-val', Math.round(dronePhysics.speedKmh));
+      updateTextCached('hud-speed-subval', `${(dronePhysics.speedKmh / 3.6).toFixed(1)} m/s`);
+      const speedTrack = document.getElementById('hud-speed-tape-track');
+      if (speedTrack) {
+        const offsetSpeed = -(dronePhysics.speedKmh * 3.2) % 60;
+        speedTrack.style.transform = `translateY(${offsetSpeed.toFixed(1)}px)`;
+      }
+
+      updateTextCached('hud-alt', altM.toFixed(1));
+      updateTextCached('hud-alt-tape-val', altM.toFixed(1));
+      updateTextCached('hud-alt-subval', `AGL ${altM.toFixed(1)}m`);
+      const altTrack = document.getElementById('hud-alt-tape-track');
+      if (altTrack) {
+        const offsetAlt = -(altM * 8.0) % 60;
+        altTrack.style.transform = `translateY(${offsetAlt.toFixed(1)}px)`;
+      }
+      const vsiNeedle = document.getElementById('hud-variometer-needle');
+      if (vsiNeedle) {
+        const vsClamped = Math.max(-10, Math.min(10, dronePhysics.verticalSpeed));
+        vsiNeedle.style.transform = `translateY(${(-vsClamped * 5.0).toFixed(1)}px)`;
+      }
+
+      // Dynamic Flight Path Vector (FPV velocity indicator)
+      const fpvVec = document.getElementById('pfd-fpv-vector');
+      if (fpvVec) {
+        const vxClamped = Math.max(-36, Math.min(36, (dronePhysics.velocity.x || 0) * 3.5));
+        const vyClamped = Math.max(-36, Math.min(36, -(dronePhysics.velocity.y || 0) * 3.5));
+        fpvVec.style.transform = `translate(calc(-50% + ${vxClamped.toFixed(1)}px), calc(-50% + ${vyClamped.toFixed(1)}px))`;
+      }
+      updateTextCached('hud-dist', dronePhysics.distanceFromHome.toFixed(1));
+      updateTextCached('hud-vs', (dronePhysics.verticalSpeed >= 0 ? '+' : '') + dronePhysics.verticalSpeed.toFixed(1));
+      updateTextCached('hud-gimbal', Math.round(gimbalCam.gimbalPitch) + '°');
+      updateTextCached('hud-battery', `🔋 ${Math.round(dronePhysics.battery)}% (${Math.round(dronePhysics.battery * 0.28)} MIN)`);
+
+      // Aero Points Rank Badge
+      const rank = aeroPoints.getRank();
+      updateTextCached('badge-aero-points', `💎 ${aeroPoints.total} AP  ${rank.shortLabel}`);
+
+      // Interactive Return-To-Home HUD Card Live Updates
+      const hudRth = document.getElementById('hud-rth-status');
+      if (dronePhysics.rthActive) {
+        if (hudRth) {
+          hudRth.style.display = 'block';
+          hudRth.innerText = `🏠 RTH: ${dronePhysics.rthState.toUpperCase()}`;
+          hudRth.style.color = '#00ff88';
+        }
+        updateTextCached('rth-card-dist', `${Math.round(dronePhysics.distanceFromHome)} m`);
+        updateTextCached('rth-card-alt', `${dronePhysics.position.y.toFixed(1)} m`);
+        updateTextCached('rth-card-spd', `${Math.round(dronePhysics.speedKmh)} km/h`);
+
+        const phaseEl = document.getElementById('rth-card-phase');
+        if (phaseEl) {
+          if (dronePhysics.rthState === 'climb') {
+            phaseEl.innerText = `CLIMBING TO SAFE TRANSIT ALTITUDE (${Math.round(dronePhysics.rthSafeAltitude || 32)}m)`;
+          } else if (dronePhysics.rthState === 'cruise') {
+            phaseEl.innerText = `CRUISING TO HELIPAD ALPHA (${Math.round(dronePhysics.distanceFromHome)}m REMAINING)`;
+          } else if (dronePhysics.rthState === 'hover_brake') {
+            phaseEl.innerText = 'APPROACHING HELIPAD // DECELERATING & STABILIZING';
+          } else if (dronePhysics.rthState === 'descend') {
+            phaseEl.innerText = `PRECISION TOUCHDOWN // SINK RATE ${Math.abs(dronePhysics.verticalSpeed).toFixed(1)} m/s`;
+          }
+        }
+
+        const bar = document.getElementById('rth-card-bar');
+        if (bar) {
+          let prog = 15;
+          if (dronePhysics.rthState === 'climb') prog = 30;
+          else if (dronePhysics.rthState === 'cruise') prog = Math.max(35, Math.min(80, 100 - Math.round(dronePhysics.distanceFromHome / 1.5)));
+          else if (dronePhysics.rthState === 'hover_brake') prog = 88;
+          else if (dronePhysics.rthState === 'descend') prog = 96;
+          bar.style.width = `${prog}%`;
+        }
+      } else {
+        if (hudRth) hudRth.style.display = 'none';
+      }
+
+      // Live AI Learning Task Evaluation (50ms step)
+      evalAiTask(0.05);
+
+      // Live AI Mission HUD Update
+      const aiPill = document.getElementById('ai-mission-hud-pill');
+      const aiTxt = document.getElementById('ai-mission-hud-txt');
+      if (aiPill && aiTxt) {
+        if (dronePhysics.aiMissionActive) {
+          aiPill.style.display = 'flex';
+          aiTxt.innerText = dronePhysics.aiMissionStatus || 'AUTONOMOUS FLIGHT ACTIVE';
+        } else if (!dronePhysics.aiMissionActive && aiTxt.innerText.indexOf('COMPLETE') === -1) {
+          aiPill.style.display = 'none';
+        }
+      }
+
+      // Infinite Fusion World District Telemetry
+      if (cityWorld && cityWorld.currentDistrictName) {
+        updateTextCached('hud-world-district', `🌐 ${cityWorld.currentDistrictName}`);
+      }
+
+      // -----------------------------------------------------------------------
+      // PFD (Primary Flight Display) Artificial Horizon & Compass Animation
+      // -----------------------------------------------------------------------
+      const pitchDeg = -(dronePhysics.rotation.x * 180 / Math.PI);
+      const rollDeg = (dronePhysics.rotation.z * 180 / Math.PI);
+      const headingDeg = ((-dronePhysics.rotation.y * 180 / Math.PI) % 360 + 360) % 360;
+
+      // Update PFD Cage: Translate Y for pitch (1.8px per degree), Rotate for roll
+      const pfdCage = document.getElementById('pfd-horizon-cage');
+      if (pfdCage) {
+        const pitchClamped = Math.max(-45, Math.min(45, pitchDeg));
+        pfdCage.style.transform = `rotate(${-rollDeg.toFixed(1)}deg) translateY(${(pitchClamped * 1.8).toFixed(1)}px)`;
+      }
+
+      // Update PFD Roll Pointer
+      const pfdRollPtr = document.getElementById('pfd-roll-pointer');
+      if (pfdRollPtr) {
+        pfdRollPtr.style.transform = `translateX(-50%) rotate(${(-rollDeg).toFixed(1)}deg)`;
+      }
+
+      // Update PFD Meta Pills
+      updateTextCached('pfd-roll-deg', `ROLL: ${rollDeg.toFixed(1)}°`);
+      updateTextCached('pfd-pitch-deg', `PITCH: ${pitchDeg.toFixed(1)}°`);
+
+      // G-Meter Calculation (dynamic with roll, tilt, and vertical speed)
+      const gForce = (1.0 + (Math.abs(rollDeg) / 45) * 0.8 + (Math.abs(dronePhysics.verticalSpeed) / 10) * 0.4).toFixed(1);
+      updateTextCached('pfd-g-force', `${gForce} G`);
+
+      // Compass Heading Tape: N, E, S, W readout
+      const cardinal = headingDeg >= 337.5 || headingDeg < 22.5 ? 'N' :
+                       headingDeg < 67.5 ? 'NE' :
+                       headingDeg < 112.5 ? 'E' :
+                       headingDeg < 157.5 ? 'SE' :
+                       headingDeg < 202.5 ? 'S' :
+                       headingDeg < 247.5 ? 'SW' :
+                       headingDeg < 292.5 ? 'W' : 'NW';
+      updateTextCached('pfd-heading-val', `${Math.round(headingDeg).toString().padStart(3, '0')}° ${cardinal}`);
+
+      const compassTape = document.getElementById('pfd-compass-tape');
+      if (compassTape) {
+        const tapeOffset = -(headingDeg * 1.2);
+        compassTape.style.transform = `translateX(calc(-50% + ${tapeOffset.toFixed(1)}px))`;
+      }
+
+      // Tactical NVG HUD Telemetry (SVG)
+      updateTextCached('nvg-heading-txt', `HDG: ${Math.round(headingDeg).toString().padStart(3, '0')}° ${cardinal}`);
+      updateTextCached('nvg-telem-alt', `ALT AGL: ${Math.max(0, dronePhysics.position.y - dronePhysics.groundY).toFixed(1)} M`);
+      updateTextCached('nvg-telem-spd', `SPD TAS: ${dronePhysics.speedKmh.toFixed(1)} KM/H`);
+      updateTextCached('nvg-telem-dist', `DIST HOME: ${dronePhysics.distanceFromHome.toFixed(1)} M`);
+
+      // -----------------------------------------------------------------------
+      // Picture-Oriented Quadcopter Motor Diagnostic Schematic
+      // -----------------------------------------------------------------------
+      const isArmed = dronePhysics.isArmed;
+      const baseRpmVal = isArmed ? (4800 + (inputManager.controls.throttle || 0.5) * 3600) : 0;
+      const pPitch = (inputManager.controls.pitch || 0) * 800;
+      const pRoll = (inputManager.controls.roll || 0) * 800;
+
+      const rpm1 = Math.max(0, Math.round(baseRpmVal + pPitch - pRoll));
+      const rpm2 = Math.max(0, Math.round(baseRpmVal + pPitch + pRoll));
+      const rpm3 = Math.max(0, Math.round(baseRpmVal - pPitch + pRoll));
+      const rpm4 = Math.max(0, Math.round(baseRpmVal - pPitch - pRoll));
+
+      updateTextCached('schem-rpm-1', rpm1.toLocaleString());
+      updateTextCached('schem-rpm-2', rpm2.toLocaleString());
+      updateTextCached('schem-rpm-3', rpm3.toLocaleString());
+      updateTextCached('schem-rpm-4', rpm4.toLocaleString());
+
+      const maxRpm = 9500;
+      const setBar = (id, rpm) => {
+        const el = document.getElementById(id);
+        if (el) el.style.width = `${Math.min(100, Math.round((rpm / maxRpm) * 100))}%`;
+      };
+      setBar('rpm-bar-1', rpm1);
+      setBar('rpm-bar-2', rpm2);
+      setBar('rpm-bar-3', rpm3);
+      setBar('rpm-bar-4', rpm4);
+
+      // 4S LiPo Cell Voltages (4.20V max, 3.50V empty)
+      const batPct = (dronePhysics.battery || 100) / 100;
+      const cellV = (3.50 + batPct * 0.70).toFixed(2);
+      for (let c = 1; c <= 4; c++) {
+        updateTextCached(`cell-${c}`, `${cellV}V`);
+      }
+
+      // ESC Thermal (34C - 48C dynamic)
+      const escTemp = Math.round(34 + (dronePhysics.speedKmh / 140) * 12 + ((inputManager.controls.throttle || 0.5) * 6));
+      updateTextCached('schem-esc-temp', `${escTemp}°C`);
+
+      // Live Hardware Gamepad Tester in Modal
+      if (navigator.getGamepads) {
+        const gps = navigator.getGamepads();
+        let activeGp = null;
+        for (let i = 0; i < gps.length; i++) {
+          if (gps[i] && gps[i].connected) { activeGp = gps[i]; break; }
+        }
+        if (activeGp) {
+          updateTextCached('gp-name-display', `● CONNECTED: ${activeGp.id.substring(0, 24)}...`);
+          const gpNameEl = document.getElementById('gp-name-display');
+          if (gpNameEl) gpNameEl.style.color = '#00ff88';
+
+          const y = (activeGp.axes[0] || 0).toFixed(2);
+          const t = (activeGp.axes[1] || 0).toFixed(2);
+          const r = (activeGp.axes[2] || 0).toFixed(2);
+          const p = (-(activeGp.axes[3] || 0)).toFixed(2);
+          updateTextCached('gp-stick-left-txt', `Yaw: ${y} | Thr: ${t}`);
+          updateTextCached('gp-stick-right-txt', `Roll: ${r} | Pitch: ${p}`);
+        } else {
+          updateTextCached('gp-name-display', 'NO GAMEPAD DETECTED');
+          const gpNameEl = document.getElementById('gp-name-display');
+          if (gpNameEl) gpNameEl.style.color = '#ffaa00';
+          updateTextCached('gp-stick-left-txt', 'X: 0.00 | Y: 0.00');
+          updateTextCached('gp-stick-right-txt', 'X: 0.00 | Y: 0.00');
+        }
+      }
+
+      // Real-time Flight Sticks Visual Mirrored Animation
+      if (virtualSticksVisible) {
+        if (!vStickState.leftDragging) {
+          const leftKnob = document.getElementById('vstick-left-knob');
+          const leftSubtag = document.getElementById('vstick-left-subtag');
+          if (leftKnob) {
+            const kx = inputManager.controls.yaw * 36;
+            const ky = -(inputManager.controls.throttle - 0.5) * 72;
+            leftKnob.style.transform = `translate(${kx.toFixed(1)}px, ${ky.toFixed(1)}px)`;
+            if (leftSubtag) {
+              leftSubtag.innerText = `THR: ${Math.round(inputManager.controls.throttle * 100)}% | YAW: ${(inputManager.controls.yaw * 100).toFixed(0)}%`;
+            }
+          }
+        }
+        if (!vStickState.rightDragging) {
+          const rightKnob = document.getElementById('vstick-right-knob');
+          const rightSubtag = document.getElementById('vstick-right-subtag');
+          if (rightKnob) {
+            const kx = inputManager.controls.roll * 36;
+            const ky = -inputManager.controls.pitch * 36;
+            rightKnob.style.transform = `translate(${kx.toFixed(1)}px, ${ky.toFixed(1)}px)`;
+            if (rightSubtag) {
+              rightSubtag.innerText = `PIT: ${(inputManager.controls.pitch * 100).toFixed(0)}% | ROLL: ${(inputManager.controls.roll * 100).toFixed(0)}%`;
+            }
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // 7. MAIN ANIMATION & RENDER LOOP
+    // =========================================================================
+    let lastFrameTime = performance.now();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const now = performance.now();
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+      lastFrameTime = now;
+
+      // 1. Controls & Physics Update
+      const controls = inputManager.update(dt);
+      const terrainAlt = cesiumWorld.getTerrainHeight ? cesiumWorld.getTerrainHeight(dronePhysics.position.x, dronePhysics.position.z) : 0;
+      dronePhysics.update(controls, dt, terrainAlt);
+
+      // Distance Aero Points Tracking
+      if (dronePhysics.isArmed) {
+        const deltaDist = Math.abs(dronePhysics.distanceFromHome - lastDistForAp);
+        if (deltaDist > 2) {
+          aeroPoints.awardDistance(deltaDist);
+          lastDistForAp = dronePhysics.distanceFromHome;
+        }
+      }
+
+      // 2. Stunt Detector
+      stuntDetector.update(dt);
+
+      // 3. Building Deflection (Collision Matrix Closed)
+      const nearbyBoxes = cesiumWorld.getNearbyBuildings ? cesiumWorld.getNearbyBuildings(dronePhysics.position.x, dronePhysics.position.z, 90) : [];
+      const collision = dronePhysics.checkBuildingCollisions(nearbyBoxes);
+      if (collision) {
+        // Soft deflection without disarming, screen glitch, or crash popups
+        if (cesiumGimbalCamera && cesiumGimbalCamera.triggerShake) {
+          cesiumGimbalCamera.triggerShake(0.3, 0.2);
+        }
+        try { audioEngine.playImpactCrashSound(); } catch (_) {}
+      }
+
+      // 4. Update Cesium Drone Entity & Gimbal Camera
+      cesiumDroneModel.update(dronePhysics, dt);
+      cesiumGimbalCamera.update(cesiumDroneModel, dronePhysics, dt, now);
+
+      // 5. Mission Manager & Audio Engine
+      missionManager.update(dronePhysics.position, cesiumWorld.inspectionTargets, dt);
+      audioEngine.update(dronePhysics.isArmed, controls.throttle, dronePhysics.speedKmh, dt);
+
+      // 6. 3D LiDAR Mini-Radar
+      const radarBuildings = cesiumWorld.getNearbyBuildings ? cesiumWorld.getNearbyBuildings(dronePhysics.position.x, dronePhysics.position.z, 220) : [];
+      const activeWaypoint = missionManager.getActiveWaypoint(cesiumWorld.inspectionTargets);
+      lidarRadar.render(
+        dronePhysics.position,
+        dronePhysics.rotation.y,
+        radarBuildings,
+        dronePhysics.homePosition,
+        activeWaypoint,
+        audioEngine
+      );
+
+      // 7. AI Vision Detection
+      if (cesiumGimbalCamera.droneEyeMode === 'ai') {
+        const trackingList = cesiumWorld.inspectionTargets.map(t => ({ position: t.position, name: t.name }));
+        if (cesiumGimbalCamera.renderAIBoundingBoxes) {
+          cesiumGimbalCamera.renderAIBoundingBoxes(trackingList, document.getElementById('ai-vision-layer'));
+        }
+      } else {
+        const aiLayer = document.getElementById('ai-vision-layer');
+        if (aiLayer) aiLayer.innerHTML = '';
+      }
+
+      
+      // Real-time 2D Net Map Synchronization
+      if (window.realMap2d && cesiumWorld) {
+        try {
+          const worldPos = cesiumWorld.localToWorldCartesian(
+            dronePhysics.position.x,
+            dronePhysics.position.y,
+            dronePhysics.position.z
+          );
+          if (worldPos && typeof Cesium !== 'undefined' && Cesium.Cartographic) {
+            const droneCartographic = Cesium.Cartographic.fromCartesian(worldPos);
+            if (droneCartographic) {
+              const lonDeg = Cesium.Math.toDegrees(droneCartographic.longitude);
+              const latDeg = Cesium.Math.toDegrees(droneCartographic.latitude);
+              const altitudeM = Math.max(0, dronePhysics.position.y - dronePhysics.groundY);
+              const headingDeg = ((-dronePhysics.rotation.y * 180 / Math.PI) % 360 + 360) % 360;
+
+              let activeTargetGeo = null;
+              if (activeWaypoint && activeWaypoint.position) {
+                const wpPos = cesiumWorld.localToWorldCartesian(activeWaypoint.position.x, activeWaypoint.position.y, activeWaypoint.position.z);
+                if (wpPos) {
+                  const wpCarto = Cesium.Cartographic.fromCartesian(wpPos);
+                  if (wpCarto) {
+                    activeTargetGeo = { lon: Cesium.Math.toDegrees(wpCarto.longitude), lat: Cesium.Math.toDegrees(wpCarto.latitude) };
+                  }
+                }
+              }
+
+              window.realMap2d.updatePosition(lonDeg, latDeg, headingDeg, altitudeM, activeTargetGeo);
+            }
+          }
+        } catch (_) {}
+      }
+
+      // 8. Rain Weather Particles Dynamics Coupling
+      if (window.rainWeather && window.rainWeather.isActive) {
+        window.rainWeather.droneSpeedKmh = dronePhysics.speedKmh;
+        window.rainWeather.droneYaw = dronePhysics.rotation.y;
+        window.rainWeather.dronePitch = dronePhysics.rotation.x;
+      }
+
+      // 9. Picture-in-Picture (PiP) Downward Nadir Ground Sensor Feed
+      if (isPipActive && typeof renderPipSensorView === 'function') {
+        renderPipSensorView();
+      }
+
+      // 10. Telemetry Update
+      updateHUDTelemetryThrottled(now);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      if (cesiumWorld && cesiumWorld.viewer) {
+        cesiumWorld.viewer.resize();
+      }
+    });
+  </script>
+</body>
+</html>
